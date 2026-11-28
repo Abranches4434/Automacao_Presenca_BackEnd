@@ -18,6 +18,7 @@ import com.automacao.backend.domain.repository.MatriculaRepository;
 import com.automacao.backend.domain.repository.NotaRepository;
 import com.automacao.backend.domain.repository.UsuarioRepository;
 import com.automacao.backend.domain.service.RegrasAvaliacaoService;
+import com.automacao.backend.domain.service.FechamentoTurmaService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,7 @@ public class LaunchNotasUseCase {
     private final AuditoriaService auditoriaService;
     private final CurrentUser currentUser;
     private final Clock clock;
+    private final FechamentoTurmaService fechamentoTurmaService;
 
     @Transactional
     public List<NotaResponse> execute(UUID avaliacaoId, NotaLoteRequest request) {
@@ -105,6 +107,9 @@ public class LaunchNotasUseCase {
                 antes == null ? AcaoAuditoria.CRIACAO : AcaoAuditoria.ALTERACAO, antes, regras.snapshot(nota));
             resultado.add(nota);
         }
+
+        // RN-NOT-03: alteração do ADMIN em turma encerrada recalcula o resultado das matrículas afetadas
+        resultado.forEach(n -> fechamentoTurmaService.recalcularSeEncerrada(n.getMatricula()));
 
         return resultado.stream().map(NotaResponse::fromEntity).toList();
     }

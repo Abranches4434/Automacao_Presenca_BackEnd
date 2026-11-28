@@ -77,6 +77,7 @@ class PresencaRegrasTest {
     @Mock private CurrentUser currentUser;
     @Mock private RateLimitService rateLimitService;
     @Mock private AuditoriaService auditoriaService;
+    @Mock private com.automacao.backend.domain.service.FechamentoTurmaService fechamentoTurmaService;
 
     private final AcademicoProperties props = new AcademicoProperties();
     private Turma turma;
@@ -345,6 +346,6 @@ class PresencaRegrasTest {
 
     private LaunchPresencasUseCase launch() {
         return new LaunchPresencasUseCase(aulaRepository, matriculaRepository, presencaRepository, usuarioRepository,
-            new RegrasPresencaService(), new TurmaAccessPolicy(currentUser), auditoriaService, currentUser, CLOCK);
+            new RegrasPresencaService(), new TurmaAccessPolicy(currentUser), auditoriaService, currentUser, CLOCK, fechamentoTurmaService);
     }
 }

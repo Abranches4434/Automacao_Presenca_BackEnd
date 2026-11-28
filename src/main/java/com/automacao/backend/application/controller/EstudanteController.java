@@ -1,5 +1,9 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.relatorio.BoletimResponse;
+import com.automacao.backend.application.dto.relatorio.HistoricoResponse;
+import com.automacao.backend.application.usecases.relatorio.GetBoletimUseCase;
+import com.automacao.backend.application.usecases.relatorio.GetHistoricoUseCase;
 import com.automacao.backend.application.dto.estudante.EstudanteFilter;
 import com.automacao.backend.application.dto.grade.GradeSemanalResponse;
 import com.automacao.backend.application.usecases.grade.GetGradeSemanalEstudanteUseCase;
@@ -37,6 +41,22 @@ public class EstudanteController {
     private final EnableEstudanteUseCase enableEstudanteUseCase;
     private final EstudanteAccessPolicy estudanteAccessPolicy;
     private final GetGradeSemanalEstudanteUseCase getGradeSemanalEstudanteUseCase;
+    private final GetBoletimUseCase getBoletimUseCase;
+    private final GetHistoricoUseCase getHistoricoUseCase;
+
+    @GetMapping("/{id}/boletim")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ESTUDANTE')")
+    public ResponseEntity<BoletimResponse> boletim(@PathVariable UUID id, @RequestParam(required = false) UUID periodoLetivoId) {
+        estudanteAccessPolicy.assertProprioEstudante(id);
+        return ResponseEntity.ok(getBoletimUseCase.execute(id, periodoLetivoId));
+    }
+
+    @GetMapping("/{id}/historico")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ESTUDANTE')")
+    public ResponseEntity<HistoricoResponse> historico(@PathVariable UUID id) {
+        estudanteAccessPolicy.assertProprioEstudante(id);
+        return ResponseEntity.ok(getHistoricoUseCase.execute(id));
+    }
 
     @GetMapping("/{id}/grade-semanal")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ESTUDANTE')")

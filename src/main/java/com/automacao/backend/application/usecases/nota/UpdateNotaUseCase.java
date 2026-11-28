@@ -11,6 +11,7 @@ import com.automacao.backend.domain.enums.AcaoAuditoria;
 import com.automacao.backend.domain.repository.NotaRepository;
 import com.automacao.backend.domain.repository.UsuarioRepository;
 import com.automacao.backend.domain.service.RegrasAvaliacaoService;
+import com.automacao.backend.domain.service.FechamentoTurmaService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ public class UpdateNotaUseCase {
     private final AuditoriaService auditoriaService;
     private final CurrentUser currentUser;
     private final Clock clock;
+    private final FechamentoTurmaService fechamentoTurmaService;
 
     @Transactional
     public void execute(UUID id, NotaUpdateRequest request) {
@@ -54,5 +56,6 @@ public class UpdateNotaUseCase {
         notaRepository.save(nota);
 
         auditoriaService.registrar("Nota", nota.getId(), AcaoAuditoria.ALTERACAO, antes, regras.snapshot(nota));
+        fechamentoTurmaService.recalcularSeEncerrada(nota.getMatricula());
     }
 }
