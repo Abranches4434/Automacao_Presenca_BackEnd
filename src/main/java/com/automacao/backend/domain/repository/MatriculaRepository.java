@@ -3,12 +3,14 @@ package com.automacao.backend.domain.repository;
 import com.automacao.backend.domain.Matricula;
 import com.automacao.backend.domain.enums.MatriculaSituacao;
 import com.automacao.backend.domain.enums.TurmaSituacao;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -28,6 +30,14 @@ public interface MatriculaRepository extends JpaRepository<Matricula, UUID>, Jpa
     long countByTurmaIdAndSituacao(UUID turmaId, MatriculaSituacao situacao);
 
     boolean existsByTurmaIdAndSituacao(UUID turmaId, MatriculaSituacao situacao);
+
+    /** Lock da matrícula: serializa check-ins concorrentes do mesmo aluno sem travar a turma inteira. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select m from Matricula m where m.estudante.id = :estudanteId and m.turma.id = :turmaId and m.situacao = :situacao")
+    Optional<Matricula> findForUpdateByEstudanteAndTurma(
+        @Param("estudanteId") UUID estudanteId,
+        @Param("turmaId") UUID turmaId,
+        @Param("situacao") MatriculaSituacao situacao);
 
     // RN-MAT-06: mesma disciplina no mesmo período
     boolean existsByEstudanteIdAndTurmaDisciplinaIdAndTurmaPeriodoLetivoIdAndSituacaoIn(

@@ -6,6 +6,8 @@ import com.automacao.backend.application.dto.horarioaula.HorarioAulaResponse;
 import com.automacao.backend.application.dto.matricula.MatriculaFilter;
 import com.automacao.backend.application.dto.matricula.MatriculaResponse;
 import com.automacao.backend.application.usecases.matricula.GetMatriculasDaTurmaUseCase;
+import com.automacao.backend.application.usecases.presenca.GetFrequenciaTurmaUseCase;
+import com.automacao.backend.application.dto.presenca.FrequenciaTurmaResponse;
 import com.automacao.backend.application.dto.turma.TurmaFilter;
 import com.automacao.backend.application.dto.turma.TurmaRequest;
 import com.automacao.backend.application.dto.turma.TurmaResponse;
@@ -45,6 +47,14 @@ public class TurmaController {
     private final GetHorariosByTurmaUseCase getHorariosByTurmaUseCase;
     private final GenerateAulasUseCase generateAulasUseCase;
     private final GetMatriculasDaTurmaUseCase getMatriculasDaTurmaUseCase;
+    private final GetFrequenciaTurmaUseCase getFrequenciaTurmaUseCase;
+
+    @GetMapping("/{id}/frequencia")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    @Operation(summary = "Frequência da turma", description = "Por matrícula ativa: minutos, % parcial, % máxima atingível e emRisco.")
+    public ResponseEntity<FrequenciaTurmaResponse> frequencia(@PathVariable UUID id) {
+        return ResponseEntity.ok(getFrequenciaTurmaUseCase.execute(id));
+    }
 
     @GetMapping("/{id}/matriculas")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")

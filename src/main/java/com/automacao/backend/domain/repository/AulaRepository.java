@@ -107,6 +107,17 @@ public interface AulaRepository extends JpaRepository<Aula, UUID>, JpaSpecificat
     """)
     long somaMinutosEncerradas(@Param("turmaId") UUID turmaId);
 
+    /** Aulas da turma ordenadas — base da linha do tempo de frequência e do diário. */
+    List<Aula> findByTurmaIdOrderByDataAscHoraInicioAsc(UUID turmaId);
+
+    // RN-PRE-06: chamadas abertas cujo prazo expirou antes do limite (job de encerramento)
+    @Query("""
+        select a.id from Aula a
+        where a.status = com.automacao.backend.domain.enums.AulaStatus.CHAMADA_ABERTA
+          and a.chamadaExpiraEm < :limite
+    """)
+    List<UUID> findIdsChamadasExpiradas(@Param("limite") java.time.LocalDateTime limite);
+
     @Override
     Page<Aula> findAll(Specification<Aula> spec, Pageable pageable);
 }

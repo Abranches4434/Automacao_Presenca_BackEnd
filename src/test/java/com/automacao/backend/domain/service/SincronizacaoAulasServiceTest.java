@@ -9,6 +9,7 @@ import com.automacao.backend.domain.enums.TurmaSituacao;
 import com.automacao.backend.domain.repository.AulaRepository;
 import com.automacao.backend.domain.repository.DiaNaoLetivoRepository;
 import com.automacao.backend.domain.repository.HorarioAulaRepository;
+import com.automacao.backend.domain.repository.PresencaRepository;
 import com.automacao.backend.domain.service.SincronizacaoAulasService.ResultadoSincronizacao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +42,8 @@ class SincronizacaoAulasServiceTest {
     private HorarioAulaRepository horarioAulaRepository;
     @Mock
     private DiaNaoLetivoRepository diaNaoLetivoRepository;
+    @Mock
+    private PresencaRepository presencaRepository;
 
     private SincronizacaoAulasService service;
     private Turma turma;
@@ -49,7 +53,7 @@ class SincronizacaoAulasServiceTest {
         // hoje = 17/03/2026
         Clock clock = Clock.fixed(Instant.parse("2026-03-17T12:00:00Z"), ZoneId.of("America/Sao_Paulo"));
         service = new SincronizacaoAulasService(
-            aulaRepository, horarioAulaRepository, diaNaoLetivoRepository, new GeradorAulasService(), clock);
+            aulaRepository, horarioAulaRepository, diaNaoLetivoRepository, presencaRepository, new GeradorAulasService(), clock);
 
         PeriodoLetivo periodo = new PeriodoLetivo();
         periodo.setId(UUID.randomUUID());
@@ -85,6 +89,29 @@ class SincronizacaoAulasServiceTest {
         verify(aulaRepository).deleteAll(List.of(intocada));
         assertEquals(AulaStatus.CANCELADA, comConteudo.getStatus());
         assertEquals(SincronizacaoAulasService.MOTIVO_CANCELAMENTO_AUTOMATICO, comConteudo.getMotivoCancelamento());
+    }
+
+    @Test
+    void aulaInvalidadaComPresencaLancadaECanceladaNuncaRemovida() {
+        HorarioAula desativado = new HorarioAula();
+        desativado.setId(UUID.randomUUID());
+        desativado.setDiaSemana(DayOfWeek.TUESDAY);
+        desativado.setHoraInicio(LocalTime.parse("08:00"));
+        desativado.setHoraFim(LocalTime.parse("08:40"));
+        desativado.setStatus(false);
+        Aula hojeComPresenca = aula(desativado, LocalDate.of(2026, 3, 17), null);
+
+        when(horarioAulaRepository.findByTurmaIdAndStatusTrueOrderByDiaSemanaAscHoraInicioAsc(turma.getId())).thenReturn(List.of());
+        when(diaNaoLetivoRepository.findAplicaveisAoPeriodo(turma.getPeriodoLetivo().getId())).thenReturn(List.of());
+        when(aulaRepository.findByTurmaIdAndHorarioAulaIsNotNull(turma.getId())).thenReturn(List.of(hojeComPresenca));
+        when(presencaRepository.findAulaIdsComPresenca(List.of(hojeComPresenca.getId()))).thenReturn(Set.of(hojeComPresenca.getId()));
+
+        ResultadoSincronizacao resultado = service.sincronizar(turma, LocalDate.of(2026, 3, 17));
+
+        assertEquals(0, resultado.removidas());
+        assertEquals(1, resultado.canceladas());
+        assertEquals(AulaStatus.CANCELADA, hojeComPresenca.getStatus());
+        verify(aulaRepository, never()).deleteAll(any());
     }
 
     @Test
