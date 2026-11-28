@@ -20,6 +20,7 @@ import com.automacao.backend.domain.repository.MatriculaRepository;
 import com.automacao.backend.domain.repository.PresencaRepository;
 import com.automacao.backend.domain.repository.UsuarioRepository;
 import com.automacao.backend.domain.service.RegrasPresencaService;
+import com.automacao.backend.domain.service.FechamentoTurmaService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -53,6 +54,7 @@ public class LaunchPresencasUseCase {
     private final AuditoriaService auditoriaService;
     private final CurrentUser currentUser;
     private final Clock clock;
+    private final FechamentoTurmaService fechamentoTurmaService;
 
     @Transactional
     public List<PresencaResponse> execute(UUID aulaId, PresencaLoteRequest request) {
@@ -108,6 +110,9 @@ public class LaunchPresencasUseCase {
                 antes == null ? AcaoAuditoria.CRIACAO : AcaoAuditoria.ALTERACAO, antes, regras.snapshot(presenca));
             resultado.add(presenca);
         }
+
+        // RN-PRE-07: alteração do ADMIN em turma encerrada recalcula o resultado das matrículas afetadas
+        resultado.forEach(p -> fechamentoTurmaService.recalcularSeEncerrada(p.getMatricula()));
 
         return resultado.stream().map(PresencaResponse::fromEntity).toList();
     }

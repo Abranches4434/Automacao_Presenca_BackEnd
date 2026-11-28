@@ -56,7 +56,12 @@ public interface MatriculaRepository extends JpaRepository<Matricula, UUID>, Jpa
     @EntityGraph(attributePaths = {"estudante", "estudante.usuario"})
     List<Matricula> findByTurmaIdAndSituacao(UUID turmaId, MatriculaSituacao situacao);
 
+    @EntityGraph(attributePaths = {"estudante", "estudante.usuario"})
     List<Matricula> findByTurmaIdAndSituacaoIn(UUID turmaId, Collection<MatriculaSituacao> situacoes);
+
+    /** Histórico acadêmico: matrículas do estudante nas situações informadas, com turma/disciplina/período. */
+    @EntityGraph(attributePaths = {"turma", "turma.disciplina", "turma.periodoLetivo"})
+    List<Matricula> findByEstudanteIdAndSituacaoIn(UUID estudanteId, Collection<MatriculaSituacao> situacoes);
 
     @EntityGraph(attributePaths = {"turma", "turma.disciplina", "turma.periodoLetivo"})
     List<Matricula> findByEstudanteIdAndTurmaPeriodoLetivoIdAndSituacaoIn(

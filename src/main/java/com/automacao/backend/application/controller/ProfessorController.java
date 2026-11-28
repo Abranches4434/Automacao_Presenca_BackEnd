@@ -1,5 +1,9 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.turma.TurmaFilter;
+import com.automacao.backend.application.dto.turma.TurmaResponse;
+import com.automacao.backend.application.usecases.turma.GetAllTurmasUseCase;
+import com.automacao.backend.domain.enums.TurmaSituacao;
 import com.automacao.backend.application.dto.grade.GradeSemanalResponse;
 import com.automacao.backend.application.dto.professor.ProfessorFilter;
 import com.automacao.backend.application.infrastructure.security.policy.ProfessorAccessPolicy;
@@ -35,6 +39,19 @@ public class ProfessorController {
     private final EnableProfessorUseCase enableProfessorUseCase;
     private final GetGradeSemanalProfessorUseCase getGradeSemanalProfessorUseCase;
     private final ProfessorAccessPolicy professorAccessPolicy;
+    private final GetAllTurmasUseCase getAllTurmasUseCase;
+
+    @GetMapping("/{id}/turmas")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    public ResponseEntity<Page<TurmaResponse>> turmas(
+        @PathVariable UUID id,
+        @RequestParam(required = false) UUID periodoLetivoId,
+        @RequestParam(required = false) TurmaSituacao situacao,
+        @ParameterObject Pageable pageable
+    ) {
+        professorAccessPolicy.assertProprioProfessor(id);
+        return ResponseEntity.ok(getAllTurmasUseCase.execute(new TurmaFilter(periodoLetivoId, null, id, situacao, null), pageable));
+    }
 
     @GetMapping("/{id}/grade-semanal")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")

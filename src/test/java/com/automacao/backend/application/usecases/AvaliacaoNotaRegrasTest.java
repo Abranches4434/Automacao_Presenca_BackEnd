@@ -64,6 +64,7 @@ class AvaliacaoNotaRegrasTest {
     @Mock private NotaRepository notaRepository;
     @Mock private UsuarioRepository usuarioRepository;
     @Mock private AuditoriaService auditoriaService;
+    @Mock private com.automacao.backend.domain.service.FechamentoTurmaService fechamentoTurmaService;
     @Mock private CurrentUser currentUser;
 
     private RegrasAvaliacaoService regras;
@@ -259,6 +260,6 @@ class AvaliacaoNotaRegrasTest {
 
     private LaunchNotasUseCase launch() {
         return new LaunchNotasUseCase(avaliacaoRepository, matriculaRepository, notaRepository, usuarioRepository, regras,
-            new TurmaAccessPolicy(currentUser), auditoriaService, currentUser, CLOCK);
+            new TurmaAccessPolicy(currentUser), auditoriaService, currentUser, CLOCK, fechamentoTurmaService);
     }
 }

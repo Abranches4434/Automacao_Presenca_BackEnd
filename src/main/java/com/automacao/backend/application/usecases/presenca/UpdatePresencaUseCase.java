@@ -11,6 +11,7 @@ import com.automacao.backend.domain.enums.PresencaOrigem;
 import com.automacao.backend.domain.repository.PresencaRepository;
 import com.automacao.backend.domain.repository.UsuarioRepository;
 import com.automacao.backend.domain.service.RegrasPresencaService;
+import com.automacao.backend.domain.service.FechamentoTurmaService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ public class UpdatePresencaUseCase {
     private final AuditoriaService auditoriaService;
     private final CurrentUser currentUser;
     private final Clock clock;
+    private final FechamentoTurmaService fechamentoTurmaService;
 
     @Transactional
     public void execute(UUID id, PresencaUpdateRequest request) {
@@ -50,5 +52,6 @@ public class UpdatePresencaUseCase {
         presencaRepository.save(presenca);
 
         auditoriaService.registrar("Presenca", presenca.getId(), AcaoAuditoria.ALTERACAO, antes, regras.snapshot(presenca));
+        fechamentoTurmaService.recalcularSeEncerrada(presenca.getMatricula());
     }
 }

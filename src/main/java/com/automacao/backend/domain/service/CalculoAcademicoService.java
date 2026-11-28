@@ -1,6 +1,7 @@
 package com.automacao.backend.domain.service;
 
 import com.automacao.backend.config.AcademicoProperties;
+import com.automacao.backend.domain.enums.MatriculaSituacao;
 import com.automacao.backend.domain.enums.PresencaSituacao;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -93,6 +94,20 @@ public class CalculoAcademicoService {
         BigDecimal parcial = pesosLancados.signum() == 0 ? null : ponderada.divide(pesosLancados, 2, RoundingMode.HALF_UP);
         BigDecimal mediaFinal = ponderada.divide(CEM, 2, RoundingMode.HALF_UP);
         return new MediaCalculada(parcial, mediaFinal, pesosTotais.setScale(2, RoundingMode.HALF_UP));
+    }
+
+    /**
+     * Resultado final (§5.14): frequência abaixo do mínimo → REPROVADO_FALTA (prevalece); senão média abaixo do
+     * mínimo → REPROVADO_NOTA; senão APROVADO. Frequência nula (disciplina sem carga horária) não reprova por falta.
+     */
+    public MatriculaSituacao resultado(BigDecimal mediaFinal, BigDecimal frequenciaFinal) {
+        if (frequenciaFinal != null && frequenciaFinal.compareTo(academicoProperties.getFrequenciaMinima()) < 0) {
+            return MatriculaSituacao.REPROVADO_FALTA;
+        }
+        if (mediaFinal.compareTo(academicoProperties.getMediaMinima()) < 0) {
+            return MatriculaSituacao.REPROVADO_NOTA;
+        }
+        return MatriculaSituacao.APROVADO;
     }
 
     private BigDecimal percentual(int parte, int total) {

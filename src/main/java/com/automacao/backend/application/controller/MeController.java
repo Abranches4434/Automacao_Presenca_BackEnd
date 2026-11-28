@@ -1,5 +1,9 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.relatorio.BoletimResponse;
+import com.automacao.backend.application.dto.relatorio.HistoricoResponse;
+import com.automacao.backend.application.usecases.relatorio.GetBoletimUseCase;
+import com.automacao.backend.application.usecases.relatorio.GetHistoricoUseCase;
 import com.automacao.backend.application.dto.nota.NotasMatriculaResponse;
 import com.automacao.backend.application.usecases.nota.GetNotasByMatriculaUseCase;
 import com.automacao.backend.application.dto.auth.MeResponse;
@@ -54,6 +58,28 @@ public class MeController {
     private final GetMinhasAulasUseCase getMinhasAulasUseCase;
     private final GetFrequenciaMatriculaUseCase getFrequenciaMatriculaUseCase;
     private final GetNotasByMatriculaUseCase getNotasByMatriculaUseCase;
+    private final GetBoletimUseCase getBoletimUseCase;
+    private final GetHistoricoUseCase getHistoricoUseCase;
+
+    @GetMapping("/boletim")
+    @PreAuthorize("hasRole('ESTUDANTE')")
+    @Operation(summary = "Meu boletim", description = "Período omitido = período corrente.")
+    public ResponseEntity<BoletimResponse> meuBoletim(@RequestParam(required = false) UUID periodoLetivoId) {
+        return ResponseEntity.ok(getBoletimUseCase.execute(estudanteLogado(), periodoLetivoId));
+    }
+
+    @GetMapping("/historico")
+    @PreAuthorize("hasRole('ESTUDANTE')")
+    @Operation(summary = "Meu histórico acadêmico")
+    public ResponseEntity<HistoricoResponse> meuHistorico() {
+        return ResponseEntity.ok(getHistoricoUseCase.execute(estudanteLogado()));
+    }
+
+    private UUID estudanteLogado() {
+        return currentUser.estudanteId()
+            .orElseThrow(() -> new com.automacao.backend.application.infrastructure.exception.BusinessRuleException(
+                "O usuário não possui perfil de estudante ativo."));
+    }
 
     @GetMapping("/matriculas/{matriculaId}/notas")
     @PreAuthorize("hasRole('ESTUDANTE')")

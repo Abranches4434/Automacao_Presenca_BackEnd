@@ -1,5 +1,10 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.fechamento.EncerrarTurmaRequest;
+import com.automacao.backend.application.dto.fechamento.FechamentoTurmaResponse;
+import com.automacao.backend.application.dto.fechamento.ReabrirTurmaRequest;
+import com.automacao.backend.application.dto.relatorio.DiarioClasseResponse;
+import com.automacao.backend.application.usecases.relatorio.GetDiarioClasseUseCase;
 import com.automacao.backend.application.dto.nota.PautaResponse;
 import com.automacao.backend.application.usecases.nota.GetPautaUseCase;
 import com.automacao.backend.application.dto.aula.GeracaoAulasResponse;
@@ -51,6 +56,36 @@ public class TurmaController {
     private final GetMatriculasDaTurmaUseCase getMatriculasDaTurmaUseCase;
     private final GetFrequenciaTurmaUseCase getFrequenciaTurmaUseCase;
     private final GetPautaUseCase getPautaUseCase;
+    private final CloseTurmaUseCase closeTurmaUseCase;
+    private final ReopenTurmaUseCase reopenTurmaUseCase;
+    private final GetDiarioClasseUseCase getDiarioClasseUseCase;
+
+    @PostMapping("/{id}/encerrar")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    @Operation(summary = "Encerra a turma (fechamento)",
+        description = "Exige soma de pesos = 100 e nenhuma aula já ocorrida sem chamada encerrada (forcar=true só ADMIN). "
+            + "Calcula média e frequência finais e o resultado de cada matrícula; a turma vira somente leitura.")
+    public ResponseEntity<FechamentoTurmaResponse> encerrar(
+        @PathVariable UUID id,
+        @RequestBody(required = false) EncerrarTurmaRequest request
+    ) {
+        return ResponseEntity.ok(closeTurmaUseCase.execute(id, request));
+    }
+
+    @PostMapping("/{id}/reabrir")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Reabre turma encerrada (ADMIN)", description = "Zera os resultados das matrículas; auditado com o motivo.")
+    public ResponseEntity<Void> reabrir(@PathVariable UUID id, @RequestBody @Valid ReabrirTurmaRequest request) {
+        reopenTurmaUseCase.execute(id, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/diario")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    @Operation(summary = "Diário de classe", description = "Matriz aluno × aula (P/F/J), conteúdo ministrado e totais por aluno.")
+    public ResponseEntity<DiarioClasseResponse> diario(@PathVariable UUID id) {
+        return ResponseEntity.ok(getDiarioClasseUseCase.execute(id));
+    }
 
     @GetMapping("/{id}/pauta")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
