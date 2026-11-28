@@ -46,6 +46,11 @@ academico:
     janela-tentativas-checkin-minutos: 60
     encerramento-automatico-apos-minutos: 5
     encerramento-automatico-habilitado: true
+  ble:
+    validade-token-minutos: ${BLE_TOKEN_VALIDADE_MINUTOS:10}
+    max-identificadores-por-requisicao: 300
+    max-emissoes-por-minuto: 10
+    max-deteccoes-por-minuto: 30
 
 management:
   endpoints:

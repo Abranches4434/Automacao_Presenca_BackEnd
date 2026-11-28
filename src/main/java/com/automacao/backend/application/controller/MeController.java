@@ -1,5 +1,7 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.ble.TokenBleResponse;
+import com.automacao.backend.application.usecases.ble.EmitirTokenBleUseCase;
 import com.automacao.backend.application.usecases.relatorio.ExportarRelatoriosUseCase;
 import com.automacao.backend.application.dto.relatorio.BoletimResponse;
 import com.automacao.backend.application.dto.relatorio.HistoricoResponse;
@@ -40,6 +42,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -62,6 +65,14 @@ public class MeController {
     private final GetBoletimUseCase getBoletimUseCase;
     private final GetHistoricoUseCase getHistoricoUseCase;
     private final ExportarRelatoriosUseCase exportarRelatoriosUseCase;
+    private final EmitirTokenBleUseCase emitirTokenBleUseCase;
+
+    @PostMapping("/token-ble")
+    @PreAuthorize("hasRole('ESTUDANTE')")
+    @Operation(summary = "Emite identificador BLE temporário", description = "Uso único, expira em minutos e é anunciado como service UUID.")
+    public ResponseEntity<TokenBleResponse> emitirTokenBle() {
+        return ResponseEntity.ok(emitirTokenBleUseCase.execute());
+    }
 
     @GetMapping("/boletim/exportar")
     @PreAuthorize("hasRole('ESTUDANTE')")

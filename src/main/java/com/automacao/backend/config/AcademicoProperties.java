@@ -18,6 +18,7 @@ public class AcademicoProperties {
     private boolean justificadaContaComoPresente = false;
     private Matricula matricula = new Matricula();
     private Chamada chamada = new Chamada();
+    private Ble ble = new Ble();
 
     @Getter
     @Setter
@@ -38,5 +39,14 @@ public class AcademicoProperties {
         private int encerramentoAutomaticoAposMinutos = 5;
         /** Liga/desliga o job de encerramento automático (desligado nos testes). */
         private boolean encerramentoAutomaticoHabilitado = true;
+    }
+
+    @Getter
+    @Setter
+    public static class Ble {
+        private int validadeTokenMinutos = 10;
+        private int maxIdentificadoresPorRequisicao = 300;
+        private int maxEmissoesPorMinuto = 10;
+        private int maxDeteccoesPorMinuto = 30;
     }
 }

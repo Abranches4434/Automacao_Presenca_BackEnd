@@ -3,9 +3,12 @@ package com.automacao.backend.application.controller;
 import com.automacao.backend.application.dto.aula.AbrirChamadaRequest;
 import com.automacao.backend.application.dto.aula.AbrirChamadaResponse;
 import com.automacao.backend.application.dto.aula.CheckinRequest;
+import com.automacao.backend.application.dto.ble.DetectarPresencasBleRequest;
+import com.automacao.backend.application.dto.ble.DetectarPresencasBleResponse;
 import com.automacao.backend.application.dto.presenca.PresencaLoteRequest;
 import com.automacao.backend.application.dto.presenca.PresencaResponse;
 import com.automacao.backend.application.usecases.aula.CheckinUseCase;
+import com.automacao.backend.application.usecases.ble.DetectarPresencasBleUseCase;
 import com.automacao.backend.application.usecases.aula.CloseChamadaUseCase;
 import com.automacao.backend.application.usecases.aula.OpenChamadaUseCase;
 import com.automacao.backend.application.usecases.aula.ReopenChamadaUseCase;
@@ -63,6 +66,7 @@ public class AulaController {
     private final CloseChamadaUseCase closeChamadaUseCase;
     private final ReopenChamadaUseCase reopenChamadaUseCase;
     private final CheckinUseCase checkinUseCase;
+    private final DetectarPresencasBleUseCase detectarPresencasBleUseCase;
     private final GetPresencasByAulaUseCase getPresencasByAulaUseCase;
     private final LaunchPresencasUseCase launchPresencasUseCase;
 
@@ -101,6 +105,16 @@ public class AulaController {
     public ResponseEntity<Void> checkin(@PathVariable UUID id, @RequestBody @Valid CheckinRequest request) {
         checkinUseCase.execute(id, request);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/detectar-presenca")
+    @Operation(summary = "Registra presenças a partir de identificadores BLE detectados",
+        description = "Requer chamada aberta. Cada identificador é de uso único e expira em minutos; RSSI não autoriza presença.")
+    public ResponseEntity<DetectarPresencasBleResponse> detectarPresencas(
+        @PathVariable UUID id,
+        @RequestBody @Valid DetectarPresencasBleRequest request
+    ) {
+        return ResponseEntity.ok(detectarPresencasBleUseCase.execute(id, request));
     }
 
     // ---------- Presenças (F6) ----------
