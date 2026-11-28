@@ -1,5 +1,7 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.nota.NotasMatriculaResponse;
+import com.automacao.backend.application.usecases.nota.GetNotasByMatriculaUseCase;
 import com.automacao.backend.application.dto.matricula.MatriculaFilter;
 import com.automacao.backend.application.dto.matricula.MatriculaRequest;
 import com.automacao.backend.application.dto.matricula.MatriculaResponse;
@@ -46,6 +48,14 @@ public class MatriculaController {
     private final LockMatriculaUseCase lockMatriculaUseCase;
     private final UnlockMatriculaUseCase unlockMatriculaUseCase;
     private final GetFrequenciaMatriculaUseCase getFrequenciaMatriculaUseCase;
+    private final GetNotasByMatriculaUseCase getNotasByMatriculaUseCase;
+
+    @GetMapping("/{id}/notas")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR') or hasRole('ESTUDANTE')")
+    @Operation(summary = "Notas e médias da matrícula", description = "ADMIN, professor da turma ou o próprio estudante.")
+    public ResponseEntity<NotasMatriculaResponse> notas(@PathVariable UUID id) {
+        return ResponseEntity.ok(getNotasByMatriculaUseCase.execute(id));
+    }
 
     @GetMapping("/{id}/presencas")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR') or hasRole('ESTUDANTE')")

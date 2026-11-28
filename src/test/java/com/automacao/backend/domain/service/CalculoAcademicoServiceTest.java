@@ -70,6 +70,29 @@ class CalculoAcademicoServiceTest {
     }
 
     @Test
+    void mediasParcialEFinalComNotaNormalizadaEAvaliacaoSemNota() {
+        // P1 peso 40 (nota 8/10) · Trabalho peso 30 (15/20 → 7,5) · P2 peso 30 sem nota
+        var media = calculo.calcularMedia(List.of(
+            new CalculoAcademicoService.NotaAvaliacao(new BigDecimal("40"), new BigDecimal("10"), new BigDecimal("8")),
+            new CalculoAcademicoService.NotaAvaliacao(new BigDecimal("30"), new BigDecimal("20"), new BigDecimal("15")),
+            new CalculoAcademicoService.NotaAvaliacao(new BigDecimal("30"), new BigDecimal("10"), null)
+        ));
+
+        assertEquals(new BigDecimal("7.79"), media.mediaParcial()); // (320 + 225) / 70 = 7,7857
+        assertEquals(new BigDecimal("5.45"), media.mediaFinal());   // 545 / 100 — P2 sem nota conta 0
+        assertEquals(new BigDecimal("100.00"), media.somaPesos());
+    }
+
+    @Test
+    void semNotaLancadaParcialEhNulaEFinalZero() {
+        var media = calculo.calcularMedia(List.of(
+            new CalculoAcademicoService.NotaAvaliacao(new BigDecimal("50"), new BigDecimal("10"), null)));
+
+        assertNull(media.mediaParcial());
+        assertEquals(new BigDecimal("0.00"), media.mediaFinal());
+    }
+
+    @Test
     void frequenciaFinalNuncaFicaNegativa() {
         assertEquals(new BigDecimal("0.00"), calculo.frequenciaFinal(5000, 1));
     }

@@ -67,6 +67,34 @@ public class CalculoAcademicoService {
         return resultado.signum() < 0 ? BigDecimal.ZERO.setScale(2) : resultado;
     }
 
+    /**
+     * Médias (§5.14), com a nota de cada avaliação normalizada para 0–10 ({@code valor / notaMaxima × 10}):
+     * <ul>
+     *   <li><b>parcial</b> = Σ(normalizada × peso) / Σ(peso das avaliações com nota) — exibida durante o semestre;</li>
+     *   <li><b>final</b> = Σ(normalizada × peso) / 100 — avaliação sem nota conta 0.</li>
+     * </ul>
+     * Ambas com 2 casas, HALF_UP (D-16). Parcial é nula se nenhuma nota foi lançada.
+     */
+    public MediaCalculada calcularMedia(Collection<NotaAvaliacao> avaliacoes) {
+        BigDecimal ponderada = BigDecimal.ZERO;
+        BigDecimal pesosLancados = BigDecimal.ZERO;
+        BigDecimal pesosTotais = BigDecimal.ZERO;
+
+        for (NotaAvaliacao a : avaliacoes) {
+            pesosTotais = pesosTotais.add(a.peso());
+            if (a.valor() == null) {
+                continue;
+            }
+            BigDecimal normalizada = a.valor().multiply(BigDecimal.TEN).divide(a.notaMaxima(), 10, RoundingMode.HALF_UP);
+            ponderada = ponderada.add(normalizada.multiply(a.peso()));
+            pesosLancados = pesosLancados.add(a.peso());
+        }
+
+        BigDecimal parcial = pesosLancados.signum() == 0 ? null : ponderada.divide(pesosLancados, 2, RoundingMode.HALF_UP);
+        BigDecimal mediaFinal = ponderada.divide(CEM, 2, RoundingMode.HALF_UP);
+        return new MediaCalculada(parcial, mediaFinal, pesosTotais.setScale(2, RoundingMode.HALF_UP));
+    }
+
     private BigDecimal percentual(int parte, int total) {
         if (total <= 0) {
             return null;
@@ -75,6 +103,12 @@ public class CalculoAcademicoService {
     }
 
     public record RegistroFrequencia(int duracaoMinutos, PresencaSituacao situacao) { }
+
+    /** {@code valor} nulo = nota ainda não lançada. */
+    public record NotaAvaliacao(BigDecimal peso, BigDecimal notaMaxima, BigDecimal valor) { }
+
+    /** @param somaPesos soma dos pesos das avaliações da turma (o fechamento exige 100 — §6.8) */
+    public record MediaCalculada(BigDecimal mediaParcial, BigDecimal mediaFinal, BigDecimal somaPesos) { }
 
     /**
      * @param minutosDeFalta            ausências (+ justificadas, se elas não contam como presença)
