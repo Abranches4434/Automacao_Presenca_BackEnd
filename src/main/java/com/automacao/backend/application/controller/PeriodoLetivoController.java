@@ -1,5 +1,6 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.periodoletivo.PeriodoLetivoFilter;
 import com.automacao.backend.application.dto.periodoletivo.PeriodoLetivoRequest;
 import com.automacao.backend.application.dto.periodoletivo.PeriodoLetivoShortResponse;
 import com.automacao.backend.application.usecases.periodoletivo.*;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -25,34 +27,61 @@ public class PeriodoLetivoController {
     private final AddPeriodoLetivoUseCase addPeriodoLetivoUseCase;
     private final UpdatePeriodoLetivoUseCase updatePeriodoLetivoUseCase;
     private final DisablePeriodoLetivoUseCase disablePeriodoLetivoUseCase;
+    private final EnablePeriodoLetivoUseCase enablePeriodoLetivoUseCase;
+    private final StartPeriodoLetivoUseCase startPeriodoLetivoUseCase;
+    private final ClosePeriodoLetivoUseCase closePeriodoLetivoUseCase;
 
     @GetMapping
-    public ResponseEntity<Page<PeriodoLetivoShortResponse>> obterTodos(@ParameterObject Pageable pageable) {
-        Page<PeriodoLetivoShortResponse> response = getAllPeriodosLetivosUseCase.execute(pageable);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<Page<PeriodoLetivoShortResponse>> obterTodos(
+        @ParameterObject PeriodoLetivoFilter filter,
+        @ParameterObject Pageable pageable
+    ) {
+        return ResponseEntity.ok(getAllPeriodosLetivosUseCase.execute(filter, pageable));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<PeriodoLetivoShortResponse> obterPorId(@PathVariable UUID id) {
-        PeriodoLetivoShortResponse response = getPeriodoLetivoByIdUseCase.execute(id);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(getPeriodoLetivoByIdUseCase.execute(id));
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<PeriodoLetivoShortResponse> salvar(@RequestBody @Valid PeriodoLetivoRequest request) {
-        PeriodoLetivoShortResponse response = addPeriodoLetivoUseCase.execute(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(addPeriodoLetivoUseCase.execute(request));
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<?> atualizar(@PathVariable UUID id, @RequestBody @Valid PeriodoLetivoRequest request) {
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> atualizar(@PathVariable UUID id, @RequestBody @Valid PeriodoLetivoRequest request) {
         updatePeriodoLetivoUseCase.execute(id, request);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> desabilitar(@PathVariable UUID id) {
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> desabilitar(@PathVariable UUID id) {
         disablePeriodoLetivoUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/reativar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> reativar(@PathVariable UUID id) {
+        enablePeriodoLetivoUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/iniciar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> iniciar(@PathVariable UUID id) {
+        startPeriodoLetivoUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/encerrar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> encerrar(@PathVariable UUID id) {
+        closePeriodoLetivoUseCase.execute(id);
         return ResponseEntity.noContent().build();
     }
 }
