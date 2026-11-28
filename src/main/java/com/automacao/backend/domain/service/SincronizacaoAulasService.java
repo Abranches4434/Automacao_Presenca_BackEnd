@@ -8,6 +8,7 @@ import com.automacao.backend.domain.enums.TurmaSituacao;
 import com.automacao.backend.domain.repository.AulaRepository;
 import com.automacao.backend.domain.repository.DiaNaoLetivoRepository;
 import com.automacao.backend.domain.repository.HorarioAulaRepository;
+import com.automacao.backend.domain.repository.PresencaRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,9 +27,9 @@ import java.util.stream.Collectors;
  * Persiste o plano do {@link GeradorAulasService}: geração manual (RN-AUL-01…04) e reconciliação automática
  * após mudanças de horário, período ou calendário (RN-AUL-06 / RN-DNL-01).
  * <p>
- * Aulas invalidadas são <b>removidas</b> quando ainda estão "intocadas" (AGENDADA, sem conteúdo registrado),
- * o que permite recriá-las se a mudança for desfeita (ex.: dia não letivo excluído). Se já houver conteúdo,
- * são <b>canceladas</b> com motivo automático, preservando o registro.
+ * Aulas invalidadas são <b>removidas</b> quando ainda estão "intocadas" (AGENDADA, sem conteúdo e sem presença),
+ * o que permite recriá-las se a mudança for desfeita (ex.: dia não letivo excluído). Se já houver conteúdo ou
+ * presença, são <b>canceladas</b> com motivo automático, preservando o registro.
  */
 @AllArgsConstructor
 @Service
@@ -40,6 +41,7 @@ public class SincronizacaoAulasService {
     private final AulaRepository aulaRepository;
     private final HorarioAulaRepository horarioAulaRepository;
     private final DiaNaoLetivoRepository diaNaoLetivoRepository;
+    private final PresencaRepository presencaRepository;
     private final GeradorAulasService geradorAulasService;
     private final Clock clock;
 
@@ -63,10 +65,17 @@ public class SincronizacaoAulasService {
         GeradorAulasService.PlanoAulas plano =
             geradorAulasService.planejar(turma, horariosAtivos, diasNaoLetivos, existentes, aPartirDe, hoje);
 
+        // Aula com presença lançada nunca é removida (RN-AUL-06: "sem presença"); vira cancelada, preservando o registro
+        Set<UUID> comPresenca = plano.invalidadas().isEmpty()
+            ? Set.of()
+            : presencaRepository.findAulaIdsComPresenca(plano.invalidadas().stream().map(Aula::getId).toList());
+
         List<Aula> remover = new ArrayList<>();
         int canceladas = 0;
         for (Aula aula : plano.invalidadas()) {
-            if (aula.getConteudo() == null || aula.getConteudo().isBlank()) {
+            boolean intocada = (aula.getConteudo() == null || aula.getConteudo().isBlank())
+                && !comPresenca.contains(aula.getId());
+            if (intocada) {
                 remover.add(aula);
             } else {
                 aula.cancelar(MOTIVO_CANCELAMENTO_AUTOMATICO);

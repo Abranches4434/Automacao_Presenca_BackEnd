@@ -9,6 +9,8 @@ import com.automacao.backend.application.usecases.matricula.GetAllMatriculasUseC
 import com.automacao.backend.application.usecases.matricula.GetMatriculaByIdUseCase;
 import com.automacao.backend.application.usecases.matricula.LockMatriculaUseCase;
 import com.automacao.backend.application.usecases.matricula.UnlockMatriculaUseCase;
+import com.automacao.backend.application.usecases.presenca.GetFrequenciaMatriculaUseCase;
+import com.automacao.backend.application.dto.presenca.FrequenciaMatriculaResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -43,6 +45,14 @@ public class MatriculaController {
     private final CancelMatriculaUseCase cancelMatriculaUseCase;
     private final LockMatriculaUseCase lockMatriculaUseCase;
     private final UnlockMatriculaUseCase unlockMatriculaUseCase;
+    private final GetFrequenciaMatriculaUseCase getFrequenciaMatriculaUseCase;
+
+    @GetMapping("/{id}/presencas")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR') or hasRole('ESTUDANTE')")
+    @Operation(summary = "Frequência da matrícula", description = "Linha do tempo de aulas e resumo em minutos. ADMIN, professor da turma ou o próprio estudante.")
+    public ResponseEntity<FrequenciaMatriculaResponse> frequencia(@PathVariable UUID id) {
+        return ResponseEntity.ok(getFrequenciaMatriculaUseCase.execute(id));
+    }
 
     @GetMapping
     @Operation(summary = "Lista matrículas", description = "Filtros: estudanteId, turmaId, periodoLetivoId, situacao.")

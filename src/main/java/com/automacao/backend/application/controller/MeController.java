@@ -5,6 +5,14 @@ import com.automacao.backend.application.dto.grade.GradeSemanalResponse;
 import com.automacao.backend.application.dto.matricula.MatriculaFilter;
 import com.automacao.backend.application.dto.matricula.MatriculaResponse;
 import com.automacao.backend.application.usecases.grade.GetMinhaGradeSemanalUseCase;
+import com.automacao.backend.application.usecases.aula.GetMinhasAulasUseCase;
+import com.automacao.backend.application.usecases.presenca.GetFrequenciaMatriculaUseCase;
+import com.automacao.backend.application.dto.aula.AulaResponse;
+import com.automacao.backend.application.dto.presenca.FrequenciaMatriculaResponse;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.PathVariable;
+import java.time.LocalDate;
+import java.util.List;
 import com.automacao.backend.application.usecases.matricula.GetMinhasMatriculasUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springdoc.core.annotations.ParameterObject;
@@ -41,6 +49,25 @@ public class MeController {
     private final CurrentUser currentUser;
     private final GetMinhasMatriculasUseCase getMinhasMatriculasUseCase;
     private final GetMinhaGradeSemanalUseCase getMinhaGradeSemanalUseCase;
+    private final GetMinhasAulasUseCase getMinhasAulasUseCase;
+    private final GetFrequenciaMatriculaUseCase getFrequenciaMatriculaUseCase;
+
+    @GetMapping("/aulas")
+    @PreAuthorize("hasRole('ESTUDANTE') or hasRole('PROFESSOR')")
+    @Operation(summary = "Minhas aulas do dia", description = "data omitida = hoje. Use status CHAMADA_ABERTA para exibir o check-in.")
+    public ResponseEntity<List<AulaResponse>> minhasAulas(
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+        @RequestParam(required = false) GetMinhaGradeSemanalUseCase.Perfil perfil
+    ) {
+        return ResponseEntity.ok(getMinhasAulasUseCase.execute(data, perfil));
+    }
+
+    @GetMapping("/matriculas/{matriculaId}/presencas")
+    @PreAuthorize("hasRole('ESTUDANTE')")
+    @Operation(summary = "Minha frequência em uma matrícula")
+    public ResponseEntity<FrequenciaMatriculaResponse> minhaFrequencia(@PathVariable UUID matriculaId) {
+        return ResponseEntity.ok(getFrequenciaMatriculaUseCase.execute(matriculaId));
+    }
 
     @GetMapping
     public ResponseEntity<MeResponse> me() {

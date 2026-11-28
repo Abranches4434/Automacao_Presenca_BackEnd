@@ -43,6 +43,9 @@ academico:
     duracao-padrao-minutos: 10
     tamanho-codigo: 6
     max-tentativas-checkin: 5
+    janela-tentativas-checkin-minutos: 60
+    encerramento-automatico-apos-minutos: 5
+    encerramento-automatico-habilitado: true
 
 management:
   endpoints:

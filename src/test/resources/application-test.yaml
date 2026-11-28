@@ -10,3 +10,7 @@ seguranca:
     secret: test-secret-key-for-jwt-signing-at-least-256-bits-long-2026
   cors:
     allowed-origins: http://localhost:3000
+
+academico:
+  chamada:
+    encerramento-automatico-habilitado: false

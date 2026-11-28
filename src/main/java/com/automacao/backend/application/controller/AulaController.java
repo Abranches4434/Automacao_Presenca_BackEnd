@@ -1,5 +1,18 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.aula.AbrirChamadaRequest;
+import com.automacao.backend.application.dto.aula.AbrirChamadaResponse;
+import com.automacao.backend.application.dto.aula.CheckinRequest;
+import com.automacao.backend.application.dto.presenca.PresencaLoteRequest;
+import com.automacao.backend.application.dto.presenca.PresencaResponse;
+import com.automacao.backend.application.usecases.aula.CheckinUseCase;
+import com.automacao.backend.application.usecases.aula.CloseChamadaUseCase;
+import com.automacao.backend.application.usecases.aula.OpenChamadaUseCase;
+import com.automacao.backend.application.usecases.aula.ReopenChamadaUseCase;
+import com.automacao.backend.application.usecases.presenca.GetPresencasByAulaUseCase;
+import com.automacao.backend.application.usecases.presenca.LaunchPresencasUseCase;
+import org.springframework.web.bind.annotation.PutMapping;
+import java.util.List;
 import com.automacao.backend.application.dto.aula.AulaCancelRequest;
 import com.automacao.backend.application.dto.aula.AulaExtraRequest;
 import com.automacao.backend.application.dto.aula.AulaFilter;
@@ -46,6 +59,63 @@ public class AulaController {
     private final AddAulaExtraUseCase addAulaExtraUseCase;
     private final UpdateAulaUseCase updateAulaUseCase;
     private final CancelAulaUseCase cancelAulaUseCase;
+    private final OpenChamadaUseCase openChamadaUseCase;
+    private final CloseChamadaUseCase closeChamadaUseCase;
+    private final ReopenChamadaUseCase reopenChamadaUseCase;
+    private final CheckinUseCase checkinUseCase;
+    private final GetPresencasByAulaUseCase getPresencasByAulaUseCase;
+    private final LaunchPresencasUseCase launchPresencasUseCase;
+
+    // ---------- Chamada (F6) ----------
+
+    @PostMapping("/{id}/abrir-chamada")
+    @Operation(summary = "Abre a chamada (check-in)",
+        description = "Aula do dia, AGENDADA, em turma EM_ANDAMENTO. Retorna o código — exibir somente aos alunos em sala.")
+    public ResponseEntity<AbrirChamadaResponse> abrirChamada(
+        @PathVariable UUID id,
+        @RequestBody(required = false) @Valid AbrirChamadaRequest request
+    ) {
+        return ResponseEntity.ok(openChamadaUseCase.execute(id, request));
+    }
+
+    @PostMapping("/{id}/encerrar-chamada")
+    @Operation(summary = "Encerra a chamada", description = "Registra falta automática para quem não fez check-in nem foi lançado.")
+    public ResponseEntity<Void> encerrarChamada(@PathVariable UUID id) {
+        closeChamadaUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/reabrir-chamada")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Reabre uma chamada encerrada (ADMIN, auditado)")
+    public ResponseEntity<AbrirChamadaResponse> reabrirChamada(
+        @PathVariable UUID id,
+        @RequestBody(required = false) @Valid AbrirChamadaRequest request
+    ) {
+        return ResponseEntity.ok(reopenChamadaUseCase.execute(id, request));
+    }
+
+    @PostMapping("/{id}/checkin")
+    @PreAuthorize("hasRole('ESTUDANTE')")
+    @Operation(summary = "Check-in do estudante com o código da chamada", description = "Idempotente; tentativas limitadas (429).")
+    public ResponseEntity<Void> checkin(@PathVariable UUID id, @RequestBody @Valid CheckinRequest request) {
+        checkinUseCase.execute(id, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ---------- Presenças (F6) ----------
+
+    @GetMapping("/{id}/presencas")
+    public ResponseEntity<List<PresencaResponse>> presencas(@PathVariable UUID id) {
+        return ResponseEntity.ok(getPresencasByAulaUseCase.execute(id));
+    }
+
+    @PutMapping("/{id}/presencas")
+    @Operation(summary = "Lançamento manual de presenças em lote",
+        description = "Upsert por matrícula (origem PROFESSOR), auditado. JUSTIFICADA exige justificativa e uma ausência prévia.")
+    public ResponseEntity<List<PresencaResponse>> lancarPresencas(@PathVariable UUID id, @RequestBody @Valid PresencaLoteRequest request) {
+        return ResponseEntity.ok(launchPresencasUseCase.execute(id, request));
+    }
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR') or hasRole('ESTUDANTE')")

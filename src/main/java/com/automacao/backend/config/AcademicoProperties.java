@@ -32,5 +32,11 @@ public class AcademicoProperties {
         private int duracaoPadraoMinutos = 10;
         private int tamanhoCodigo = 6;
         private int maxTentativasCheckin = 5;
+        /** Janela (em minutos) em que as tentativas de check-in de um aluno numa aula são contadas (RN-PRE-04). */
+        private int janelaTentativasCheckinMinutos = 60;
+        /** O job encerra chamadas expiradas há mais que isso (RN-PRE-06). */
+        private int encerramentoAutomaticoAposMinutos = 5;
+        /** Liga/desliga o job de encerramento automático (desligado nos testes). */
+        private boolean encerramentoAutomaticoHabilitado = true;
     }
 }
