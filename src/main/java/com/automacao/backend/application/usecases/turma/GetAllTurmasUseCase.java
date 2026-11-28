@@ -60,6 +60,12 @@ public class GetAllTurmasUseCase {
                 if (filter.situacao() != null) {
                     predicates.add(cb.equal(root.get("situacao"), filter.situacao()));
                 }
+                if (filter.cursoId() != null) {
+                    var matriz = query.subquery(java.util.UUID.class);
+                    var item = matriz.from(com.automacao.backend.domain.MatrizCurricular.class);
+                    matriz.select(item.get("disciplina").get("id")).where(cb.equal(item.get("curso").get("id"), filter.cursoId()));
+                    predicates.add(root.get("disciplina").get("id").in(matriz));
+                }
                 if (filter.q() != null && !filter.q().isBlank()) {
                     String pattern = "%" + filter.q().trim().toLowerCase() + "%";
                     predicates.add(cb.or(

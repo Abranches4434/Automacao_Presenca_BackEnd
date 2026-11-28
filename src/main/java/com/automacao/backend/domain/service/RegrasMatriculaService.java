@@ -2,9 +2,11 @@ package com.automacao.backend.domain.service;
 
 import com.automacao.backend.application.infrastructure.exception.BusinessRuleException;
 import com.automacao.backend.config.AcademicoProperties;
+import com.automacao.backend.domain.Disciplina;
 import com.automacao.backend.domain.Estudante;
 import com.automacao.backend.domain.HorarioAula;
 import com.automacao.backend.domain.PeriodoLetivo;
+import com.automacao.backend.domain.PreRequisito;
 import com.automacao.backend.domain.Turma;
 import com.automacao.backend.domain.enums.MatriculaSituacao;
 import com.automacao.backend.domain.enums.PeriodoSituacao;
@@ -12,6 +14,8 @@ import com.automacao.backend.domain.enums.SituacaoAcademica;
 import com.automacao.backend.domain.enums.TurmaSituacao;
 import com.automacao.backend.domain.repository.HorarioAulaRepository;
 import com.automacao.backend.domain.repository.MatriculaRepository;
+import com.automacao.backend.domain.repository.MatrizCurricularRepository;
+import com.automacao.backend.domain.repository.PreRequisitoRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +31,38 @@ public class RegrasMatriculaService {
     private final MatriculaRepository matriculaRepository;
     private final HorarioAulaRepository horarioAulaRepository;
     private final AcademicoProperties academicoProperties;
+    private final PreRequisitoRepository preRequisitoRepository;
+    private final MatrizCurricularRepository matrizCurricularRepository;
+
+    /** RN-MAT-08: o estudante precisa ter sido APROVADO em todos os pré-requisitos da disciplina. */
+    public void validarPreRequisitos(UUID estudanteId, Turma turma) {
+        List<String> pendentes = preRequisitoRepository.findByDisciplinaId(turma.getDisciplina().getId()).stream()
+            .map(PreRequisito::getPreRequisito)
+            .filter(pre -> !matriculaRepository.existsByEstudanteIdAndTurmaDisciplinaIdAndSituacao(
+                estudanteId, pre.getId(), MatriculaSituacao.APROVADO))
+            .map(Disciplina::getCodigo)
+            .sorted()
+            .toList();
+        if (!pendentes.isEmpty()) {
+            throw new BusinessRuleException("Pré-requisitos não cumpridos: " + String.join(", ", pendentes) + ".");
+        }
+    }
+
+    /**
+     * RN-MAT-09: a disciplina deve constar na matriz do curso do estudante, salvo matrícula extracurricular (D-12).
+     * Só é aplicada a cursos que já têm matriz cadastrada — assim cursos ainda sem matriz não ficam bloqueados.
+     */
+    public void validarMatriz(Estudante estudante, Turma turma, boolean extracurricular) {
+        if (extracurricular) {
+            return;
+        }
+        UUID cursoId = estudante.getCurso().getId();
+        if (matrizCurricularRepository.existsByCursoId(cursoId)
+            && !matrizCurricularRepository.existsByCursoIdAndDisciplinaId(cursoId, turma.getDisciplina().getId())) {
+            throw new BusinessRuleException(
+                "A disciplina não consta na matriz do curso do estudante; informe extracurricular=true para liberar.");
+        }
+    }
 
     /** RN-MAT-01: usuário, estudante e situação acadêmica ativos. */
     public void validarEstudanteApto(Estudante estudante) {

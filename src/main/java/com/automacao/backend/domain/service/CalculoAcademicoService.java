@@ -110,6 +110,23 @@ public class CalculoAcademicoService {
         return MatriculaSituacao.APROVADO;
     }
 
+    /**
+     * Coeficiente de rendimento (D-20): média final ponderada pela carga horária de todas as disciplinas cursadas
+     * com resultado (aprovadas e reprovadas). Nulo se não houver nenhuma.
+     */
+    public BigDecimal coeficienteRendimento(Collection<DisciplinaCursada> cursadas) {
+        BigDecimal soma = BigDecimal.ZERO;
+        int cargaTotal = 0;
+        for (DisciplinaCursada d : cursadas) {
+            if (d.mediaFinal() == null || d.cargaHorariaHoras() <= 0) {
+                continue;
+            }
+            soma = soma.add(d.mediaFinal().multiply(BigDecimal.valueOf(d.cargaHorariaHoras())));
+            cargaTotal += d.cargaHorariaHoras();
+        }
+        return cargaTotal == 0 ? null : soma.divide(BigDecimal.valueOf(cargaTotal), 2, RoundingMode.HALF_UP);
+    }
+
     private BigDecimal percentual(int parte, int total) {
         if (total <= 0) {
             return null;
@@ -118,6 +135,8 @@ public class CalculoAcademicoService {
     }
 
     public record RegistroFrequencia(int duracaoMinutos, PresencaSituacao situacao) { }
+
+    public record DisciplinaCursada(BigDecimal mediaFinal, int cargaHorariaHoras) { }
 
     /** {@code valor} nulo = nota ainda não lançada. */
     public record NotaAvaliacao(BigDecimal peso, BigDecimal notaMaxima, BigDecimal valor) { }

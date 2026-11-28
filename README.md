@@ -57,6 +57,16 @@ com.automacao.backend
 | `CORS_ORIGINS`           | Origens permitidas no CORS               | —                                             |
 | `ADMIN_EMAIL`            | E-mail do administrador inicial          | —                                             |
 | `ADMIN_PASSWORD`         | Senha inicial do administrador           | —                                             |
+| `RESET_PASSWORD_URL`     | Página do front que recebe o token de redefinição de senha | `http://localhost:5173/redefinir-senha?token=` |
+| `MAIL_FROM`              | Remetente dos e-mails                    | `nao-responda@instituicao.edu.br`             |
+| `SPRING_MAIL_HOST` / `_PORT` / `_USERNAME` / `_PASSWORD` | Servidor SMTP. Sem ele, o link de redefinição vai para o log (só em `dev`) | — |
+
+## Primeiro acesso
+
+O administrador inicial (`ADMIN_EMAIL`/`ADMIN_PASSWORD`) é criado com **senha temporária**: até trocá-la em
+`PATCH /me/senha`, a API responde 403 para tudo, exceto `GET /me`, `PATCH /me/senha` e `/auth/*`. Depois da troca,
+faça login de novo (ou `POST /auth/refresh`) para obter um token sem a restrição. O mesmo vale para senhas
+resetadas pelo administrador (`POST /usuarios/{id}/resetar-senha`).
 
 ## Testes
 

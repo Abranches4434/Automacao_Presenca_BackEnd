@@ -34,7 +34,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
             LocalDateTime.now(clock),
             HttpStatus.FORBIDDEN.value(),
             HttpStatus.FORBIDDEN.getReasonPhrase(),
-            "Acesso negado.",
+            accessDeniedException instanceof TrocaSenhaObrigatoriaException ? accessDeniedException.getMessage() : "Acesso negado.",
             request.getRequestURI()
         );
         objectMapper.writeValue(response.getOutputStream(), error);

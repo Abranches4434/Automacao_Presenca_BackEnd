@@ -15,6 +15,16 @@ public class SecurityProperties {
     private Jwt jwt = new Jwt();
     private Cors cors = new Cors();
     private AdminBootstrap adminBootstrap = new AdminBootstrap();
+    private RedefinicaoSenha redefinicaoSenha = new RedefinicaoSenha();
+
+    @Getter
+    @Setter
+    public static class RedefinicaoSenha {
+        /** Página do front que recebe o token: o e-mail leva {@code urlBase + token}. */
+        private String urlBase = "http://localhost:5173/redefinir-senha?token=";
+        private String remetente = "nao-responda@instituicao.edu.br";
+        private long validadeMinutos = 30;
+    }
 
     @Getter
     @Setter

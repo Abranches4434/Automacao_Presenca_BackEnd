@@ -63,6 +63,9 @@ public class JwtService {
                 .expiresAt(expira)
                 .claim("email", user.getEmail())
                 .claim("roles", roles);
+        if (user.isSenhaTemporaria()) {
+            claims.claim("senhaTemporaria", true);
+        }
 
         if (user.getEstudanteId() != null) {
             claims.claim("estudanteId", user.getEstudanteId().toString());
@@ -98,7 +101,8 @@ public class JwtService {
                 false,
                 estudanteClaim != null ? UUID.fromString(estudanteClaim) : null,
                 professorClaim != null ? UUID.fromString(professorClaim) : null,
-                authorities);
+                authorities,
+                Boolean.TRUE.equals(jwt.getClaimAsBoolean("senhaTemporaria")));
     }
 
     public long getAccessTokenExpirationSeconds() {

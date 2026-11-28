@@ -12,7 +12,9 @@ import java.util.UUID;
 public record HistoricoResponse(
     EstudanteResumoResponse estudante,
     List<PeriodoHistorico> periodos,
-    int cargaHorariaAprovada
+    int cargaHorariaAprovada,
+    /* D-20: média final ponderada pela carga horária (nulo se nenhuma disciplina encerrada) */
+    BigDecimal coeficienteRendimento
 ) {
     public record PeriodoHistorico(UUID periodoLetivoId, String nome, LocalDate dataInicio, List<ItemHistorico> disciplinas) { }
 
