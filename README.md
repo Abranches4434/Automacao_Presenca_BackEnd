@@ -75,3 +75,23 @@ resetadas pelo administrador (`POST /usuarios/{id}/resetar-senha`).
 ```
 
 Os testes de integração sobem um container PostgreSQL automaticamente via Testcontainers com as migrations do Flyway aplicadas.
+
+### Teste end-to-end do fluxo BLE
+
+Com a API local rodando, o script cria professor, aluno, turma, matrícula e aula do dia, depois valida emissão de token, registro de presença e rejeições:
+
+```bash
+./scripts/test-ble-e2e.sh full
+```
+
+Para criar apenas os dados e deixar a validação para o aplicativo móvel:
+
+```bash
+./scripts/test-ble-e2e.sh fixtures
+```
+
+Se a senha temporária do administrador já foi trocada, informe a senha atual:
+
+```bash
+ADMIN_SENHA=AdminSeguro123 ./scripts/test-ble-e2e.sh full
+```
