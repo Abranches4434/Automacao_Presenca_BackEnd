@@ -1,6 +1,8 @@
 package com.automacao.backend.application.controller;
 
 import com.automacao.backend.application.dto.estudante.EstudanteFilter;
+import com.automacao.backend.application.dto.grade.GradeSemanalResponse;
+import com.automacao.backend.application.usecases.grade.GetGradeSemanalEstudanteUseCase;
 import com.automacao.backend.application.dto.estudante.EstudanteRequest;
 import com.automacao.backend.application.dto.estudante.EstudanteShortResponse;
 import com.automacao.backend.application.dto.estudante.EstudanteUpdateRequest;
@@ -34,6 +36,17 @@ public class EstudanteController {
     private final DisableEstudanteUseCase disableEstudanteUseCase;
     private final EnableEstudanteUseCase enableEstudanteUseCase;
     private final EstudanteAccessPolicy estudanteAccessPolicy;
+    private final GetGradeSemanalEstudanteUseCase getGradeSemanalEstudanteUseCase;
+
+    @GetMapping("/{id}/grade-semanal")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ESTUDANTE')")
+    public ResponseEntity<GradeSemanalResponse> gradeSemanal(
+        @PathVariable UUID id,
+        @RequestParam(required = false) UUID periodoLetivoId
+    ) {
+        estudanteAccessPolicy.assertProprioEstudante(id);
+        return ResponseEntity.ok(getGradeSemanalEstudanteUseCase.execute(id, periodoLetivoId));
+    }
 
     @GetMapping
     public ResponseEntity<Page<EstudanteShortResponse>> obterTodos(

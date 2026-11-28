@@ -11,7 +11,9 @@ import com.automacao.backend.domain.Turma;
 import com.automacao.backend.domain.enums.AulaStatus;
 import com.automacao.backend.domain.enums.AulaTipo;
 import com.automacao.backend.domain.repository.AulaRepository;
+import com.automacao.backend.domain.enums.MatriculaSituacao;
 import com.automacao.backend.domain.repository.HorarioAulaRepository;
+import com.automacao.backend.domain.repository.MatriculaRepository;
 import com.automacao.backend.domain.repository.ProfessorRepository;
 import com.automacao.backend.domain.repository.TurmaRepository;
 import com.automacao.backend.domain.service.ConflitoAulaService;
@@ -32,13 +34,15 @@ public class UpdateTurmaUseCase {
     private final ProfessorRepository professorRepository;
     private final HorarioAulaRepository horarioAulaRepository;
     private final AulaRepository aulaRepository;
+    private final MatriculaRepository matriculaRepository;
     private final ConflitoHorarioService conflitoHorarioService;
     private final ConflitoAulaService conflitoAulaService;
     private final Clock clock;
 
     @Transactional
     public void execute(UUID id, TurmaUpdateRequest request) {
-        Turma turma = turmaRepository.findById(id)
+        // Lock: a checagem de RN-TUR-03 não pode correr em paralelo com uma nova matrícula (RN-MAT-03)
+        Turma turma = turmaRepository.findByIdForUpdate(id)
             .orElseThrow(() -> new NotFoundException("Turma não encontrada."));
 
         // RN-TUR-05: Turma ENCERRADA ou CANCELADA é somente leitura
@@ -57,6 +61,13 @@ public class UpdateTurmaUseCase {
             turma.getDisciplina().getId(), turma.getPeriodoLetivo().getId(), codigo, id
         )) {
             throw new DataAlreadyRegistered(String.format("Já existe outra turma com o código '%s' para a mesma disciplina e período.", codigo));
+        }
+
+        // RN-TUR-03: não reduzir vagas abaixo da ocupação (matrículas ATIVA)
+        long ocupadas = matriculaRepository.countByTurmaIdAndSituacao(id, MatriculaSituacao.ATIVA);
+        if (request.vagas() < ocupadas) {
+            throw new BusinessRuleException(String.format(
+                "A turma já tem %d matrículas ativas; o número de vagas não pode ser menor que isso.", ocupadas));
         }
 
         // RN-TUR-04: trocar o professor exige revalidar os conflitos de horário (RN-HOR-03 / RN-AUL-05)

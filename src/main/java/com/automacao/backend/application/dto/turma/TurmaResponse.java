@@ -38,7 +38,7 @@ public record TurmaResponse(
     }
 
     /** Apenas horários ativos, ordenados por dia da semana e hora de início (mesmo critério de GET /turmas/{id}/horarios). */
-    private static List<HorarioAulaResponse> horariosAtivos(Turma turma) {
+    public static List<HorarioAulaResponse> horariosAtivos(Turma turma) {
         if (turma.getHorarios() == null) {
             return List.of();
         }

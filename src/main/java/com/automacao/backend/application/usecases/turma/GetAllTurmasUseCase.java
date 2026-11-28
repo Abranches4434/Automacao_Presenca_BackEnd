@@ -3,6 +3,7 @@ package com.automacao.backend.application.usecases.turma;
 import com.automacao.backend.application.dto.turma.TurmaFilter;
 import com.automacao.backend.application.dto.turma.TurmaResponse;
 import com.automacao.backend.domain.Turma;
+import com.automacao.backend.domain.repository.MatriculaRepository;
 import com.automacao.backend.domain.repository.TurmaRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.AllArgsConstructor;
@@ -14,21 +15,33 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
 public class GetAllTurmasUseCase {
 
     private final TurmaRepository turmaRepository;
+    private final MatriculaRepository matriculaRepository;
 
     /**
      * Transacional porque {@link TurmaResponse} lê a coleção lazy {@code horarios} (open-in-view está desligado).
-     * O carregamento é feito em lote via {@code hibernate.default_batch_fetch_size}, evitando N+1.
+     * O carregamento é feito em lote via {@code hibernate.default_batch_fetch_size}, e a ocupação (RN-TUR-09)
+     * vem de uma única consulta agrupada — sem N+1.
      */
     @Transactional(readOnly = true)
     public Page<TurmaResponse> execute(TurmaFilter filter, Pageable pageable) {
-        return turmaRepository.findAll(buildSpec(filter), pageable)
-            .map(t -> TurmaResponse.fromEntity(t, 0));
+        Page<Turma> turmas = turmaRepository.findAll(buildSpec(filter), pageable);
+        if (turmas.isEmpty()) {
+            return turmas.map(t -> TurmaResponse.fromEntity(t, 0));
+        }
+        Map<UUID, Long> ocupacao = matriculaRepository.contarAtivasPorTurma(
+                turmas.getContent().stream().map(Turma::getId).toList())
+            .stream()
+            .collect(Collectors.toMap(MatriculaRepository.OcupacaoTurma::getTurmaId, MatriculaRepository.OcupacaoTurma::getTotal));
+        return turmas.map(t -> TurmaResponse.fromEntity(t, ocupacao.getOrDefault(t.getId(), 0L)));
     }
 
     private Specification<Turma> buildSpec(TurmaFilter filter) {
