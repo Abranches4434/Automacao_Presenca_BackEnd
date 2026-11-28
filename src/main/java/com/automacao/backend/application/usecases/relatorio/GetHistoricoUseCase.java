@@ -11,6 +11,7 @@ import com.automacao.backend.domain.PeriodoLetivo;
 import com.automacao.backend.domain.enums.MatriculaSituacao;
 import com.automacao.backend.domain.repository.EstudanteRepository;
 import com.automacao.backend.domain.repository.MatriculaRepository;
+import com.automacao.backend.domain.service.CalculoAcademicoService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class GetHistoricoUseCase {
 
     private final EstudanteRepository estudanteRepository;
     private final MatriculaRepository matriculaRepository;
+    private final CalculoAcademicoService calculoAcademicoService;
 
     @Transactional(readOnly = true)
     public HistoricoResponse execute(UUID estudanteId) {
@@ -57,6 +59,9 @@ public class GetHistoricoUseCase {
         List<PeriodoHistorico> periodos = porPeriodo.entrySet().stream()
             .map(e -> new PeriodoHistorico(e.getKey().getId(), e.getKey().getNome(), e.getKey().getDataInicio(), List.copyOf(e.getValue())))
             .toList();
-        return new HistoricoResponse(EstudanteResumoResponse.fromEntity(estudante), periodos, cargaHorariaAprovada);
+        java.math.BigDecimal cr = calculoAcademicoService.coeficienteRendimento(encerradas.stream()
+            .map(m -> new CalculoAcademicoService.DisciplinaCursada(m.getMediaFinal(), m.getTurma().getDisciplina().getCargaHoraria()))
+            .toList());
+        return new HistoricoResponse(EstudanteResumoResponse.fromEntity(estudante), periodos, cargaHorariaAprovada, cr);
     }
 }

@@ -1,5 +1,6 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.usecases.relatorio.ExportarRelatoriosUseCase;
 import com.automacao.backend.application.dto.relatorio.BoletimResponse;
 import com.automacao.backend.application.dto.relatorio.HistoricoResponse;
 import com.automacao.backend.application.usecases.relatorio.GetBoletimUseCase;
@@ -43,6 +44,18 @@ public class EstudanteController {
     private final GetGradeSemanalEstudanteUseCase getGradeSemanalEstudanteUseCase;
     private final GetBoletimUseCase getBoletimUseCase;
     private final GetHistoricoUseCase getHistoricoUseCase;
+    private final ExportarRelatoriosUseCase exportarRelatoriosUseCase;
+
+    @GetMapping("/{id}/boletim/exportar")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ESTUDANTE')")
+    public ResponseEntity<byte[]> exportarBoletim(
+        @PathVariable UUID id,
+        @RequestParam(required = false) UUID periodoLetivoId,
+        @RequestParam(defaultValue = "PDF") ExportarRelatoriosUseCase.Formato formato
+    ) {
+        estudanteAccessPolicy.assertProprioEstudante(id);
+        return ArquivoResponse.de(exportarRelatoriosUseCase.boletim(id, periodoLetivoId, formato));
+    }
 
     @GetMapping("/{id}/boletim")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ESTUDANTE')")

@@ -19,7 +19,8 @@ public record MatriculaResponse(
     LocalDateTime matriculadaEm,
     LocalDateTime trancadaEm,
     LocalDateTime canceladaEm,
-    String motivoCancelamento
+    String motivoCancelamento,
+    boolean extracurricular
 ) {
     public static MatriculaResponse fromEntity(Matricula m) {
         return new MatriculaResponse(
@@ -32,7 +33,8 @@ public record MatriculaResponse(
             m.getMatriculadaEm(),
             m.getTrancadaEm(),
             m.getCanceladaEm(),
-            m.getMotivoCancelamento()
+            m.getMotivoCancelamento(),
+            Boolean.TRUE.equals(m.getExtracurricular())
         );
     }
 }

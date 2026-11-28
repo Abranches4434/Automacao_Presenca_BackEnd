@@ -43,19 +43,20 @@ public class AddMatriculaUseCase {
             .orElseThrow(() -> new NotFoundException("Estudante não encontrado."));
 
         LocalDateTime agora = LocalDateTime.now(clock);
-        validate(estudante, turma, agora.toLocalDate());
+        validate(estudante, turma, agora.toLocalDate(), request.isExtracurricular());
 
         Matricula matricula = new Matricula();
         matricula.setEstudante(estudante);
         matricula.setTurma(turma);
         matricula.setSituacao(MatriculaSituacao.ATIVA);
         matricula.setMatriculadaEm(agora);
+        matricula.setExtracurricular(request.isExtracurricular());
         matriculaRepository.save(matricula);
 
         return MatriculaResponse.fromEntity(matricula);
     }
 
-    private void validate(Estudante estudante, Turma turma, LocalDate hoje) {
+    private void validate(Estudante estudante, Turma turma, LocalDate hoje, boolean extracurricular) {
         regras.validarEstudanteApto(estudante);                                  // RN-MAT-01
         regras.validarPrazoMatricula(turma, hoje);                                // RN-MAT-02
         if (matriculaRepository.existsByEstudanteIdAndTurmaIdAndSituacaoNot(      // RN-MAT-04
@@ -65,5 +66,7 @@ public class AddMatriculaUseCase {
         regras.validarDisciplina(estudante.getId(), turma);                       // RN-MAT-06 / 07
         regras.validarVaga(turma);                                                // RN-MAT-03
         regras.validarConflitoHorario(estudante.getId(), turma);                  // RN-MAT-05
+        regras.validarPreRequisitos(estudante.getId(), turma);                    // RN-MAT-08
+        regras.validarMatriz(estudante, turma, extracurricular);                  // RN-MAT-09
     }
 }

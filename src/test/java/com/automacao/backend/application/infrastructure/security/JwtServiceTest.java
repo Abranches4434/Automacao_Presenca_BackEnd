@@ -60,4 +60,17 @@ class JwtServiceTest {
     void deveRejeitarTokenAdulterado() {
         assertThrows(JwtException.class, () -> jwtService.validar("token.invalido.aqui"));
     }
+
+    @Test
+    void sec02_senhaTemporariaViajaNoToken() {
+        AuthenticatedUser comSenhaTemporaria = new AuthenticatedUser(UUID.randomUUID(), "admin@inst.edu.br", "", true, false,
+            null, null, java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN")), true);
+        AuthenticatedUser normal = new AuthenticatedUser(UUID.randomUUID(), "ana@inst.edu.br", "", true, false,
+            null, null, java.util.List.of());
+
+        org.junit.jupiter.api.Assertions.assertTrue(
+            jwtService.toAuthenticatedUser(jwtService.validar(jwtService.gerarAccessToken(comSenhaTemporaria))).isSenhaTemporaria());
+        org.junit.jupiter.api.Assertions.assertFalse(
+            jwtService.toAuthenticatedUser(jwtService.validar(jwtService.gerarAccessToken(normal))).isSenhaTemporaria());
+    }
 }

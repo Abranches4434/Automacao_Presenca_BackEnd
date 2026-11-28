@@ -62,6 +62,10 @@ public class Matricula extends BaseEntity {
     @Column(length = 300)
     private String motivoCancelamento;
 
+    /** D-12: disciplina fora da matriz do curso do estudante, liberada explicitamente (RN-MAT-09). */
+    @Column(nullable = false)
+    private Boolean extracurricular = false;
+
     public boolean isAtiva() {
         return situacao == MatriculaSituacao.ATIVA;
     }

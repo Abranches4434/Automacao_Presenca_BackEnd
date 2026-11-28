@@ -57,3 +57,10 @@ seguranca:
   jwt:
     access-token-expiration-minutes: 15
     refresh-token-expiration-days: 7
+  redefinicao-senha:
+    url-base: ${RESET_PASSWORD_URL:http://localhost:5173/redefinir-senha?token=}
+    remetente: ${MAIL_FROM:nao-responda@instituicao.edu.br}
+    validade-minutos: 30
+
+# E-mail (F9): ativado definindo SPRING_MAIL_HOST (e SPRING_MAIL_PORT, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD).
+# Sem servidor de e-mail, o link de redefinição vai para o log apenas no profile dev; nos demais, só um aviso.

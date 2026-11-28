@@ -66,6 +66,7 @@ public class UsuarioDetailsService implements UserDetailsService {
                 bloqueado,
                 estudanteId,
                 professorId,
-                authorities);
+                authorities,
+                Boolean.TRUE.equals(usuario.getSenhaTemporaria()));
     }
 }

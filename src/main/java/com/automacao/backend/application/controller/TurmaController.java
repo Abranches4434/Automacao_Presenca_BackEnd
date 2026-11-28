@@ -1,5 +1,6 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.usecases.relatorio.ExportarRelatoriosUseCase;
 import com.automacao.backend.application.dto.fechamento.EncerrarTurmaRequest;
 import com.automacao.backend.application.dto.fechamento.FechamentoTurmaResponse;
 import com.automacao.backend.application.dto.fechamento.ReabrirTurmaRequest;
@@ -59,6 +60,27 @@ public class TurmaController {
     private final CloseTurmaUseCase closeTurmaUseCase;
     private final ReopenTurmaUseCase reopenTurmaUseCase;
     private final GetDiarioClasseUseCase getDiarioClasseUseCase;
+    private final ExportarRelatoriosUseCase exportarRelatoriosUseCase;
+
+    @GetMapping("/{id}/diario/exportar")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    @Operation(summary = "Exporta o diário de classe", description = "formato=PDF (padrão) ou CSV (separador ';', UTF-8).")
+    public ResponseEntity<byte[]> exportarDiario(
+        @PathVariable UUID id,
+        @RequestParam(defaultValue = "PDF") ExportarRelatoriosUseCase.Formato formato
+    ) {
+        return ArquivoResponse.de(exportarRelatoriosUseCase.diario(id, formato));
+    }
+
+    @GetMapping("/{id}/pauta/exportar")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    @Operation(summary = "Exporta a pauta de notas", description = "formato=PDF (padrão) ou CSV.")
+    public ResponseEntity<byte[]> exportarPauta(
+        @PathVariable UUID id,
+        @RequestParam(defaultValue = "PDF") ExportarRelatoriosUseCase.Formato formato
+    ) {
+        return ArquivoResponse.de(exportarRelatoriosUseCase.pauta(id, formato));
+    }
 
     @PostMapping("/{id}/encerrar")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")

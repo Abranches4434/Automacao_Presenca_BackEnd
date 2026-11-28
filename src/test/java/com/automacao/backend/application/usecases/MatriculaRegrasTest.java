@@ -76,6 +76,10 @@ class MatriculaRegrasTest {
     private ProfessorRepository professorRepository;
     @Mock
     private AulaRepository aulaRepository;
+    @Mock
+    private com.automacao.backend.domain.repository.PreRequisitoRepository preRequisitoRepository;
+    @Mock
+    private com.automacao.backend.domain.repository.MatrizCurricularRepository matrizCurricularRepository;
 
     private RegrasMatriculaService regras;
     private Turma turma;
@@ -83,7 +87,8 @@ class MatriculaRegrasTest {
 
     @BeforeEach
     void setUp() {
-        regras = new RegrasMatriculaService(matriculaRepository, horarioAulaRepository, new AcademicoProperties());
+        regras = new RegrasMatriculaService(matriculaRepository, horarioAulaRepository, new AcademicoProperties(),
+            preRequisitoRepository, matrizCurricularRepository);
 
         PeriodoLetivo periodo = new PeriodoLetivo();
         periodo.setId(UUID.randomUUID());
@@ -114,6 +119,9 @@ class MatriculaRegrasTest {
         estudante.setUsuario(usuario);
         estudante.setStatus(true);
         estudante.setSituacaoAcademica(SituacaoAcademica.ATIVO);
+        com.automacao.backend.domain.Curso curso = new com.automacao.backend.domain.Curso();
+        curso.setId(UUID.randomUUID());
+        estudante.setCurso(curso);
     }
 
     // ---------- AddMatricula ----------
