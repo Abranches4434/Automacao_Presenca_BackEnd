@@ -16,23 +16,22 @@ import java.util.UUID;
 public class UpdateUsuarioUseCase {
     private final UsuarioRepository repository;
 
-    //TODO: Remover id por parametro e utilizar servlet authentication
     @Transactional
     public void execute(UUID id, UsuarioUpdateRequest request) {
-        validate(request);
+        Usuario usuario = repository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Usuário não encontrado."));
 
-        Usuario usuario = repository.findById(id).orElseThrow(
-            () -> new NotFoundException("O usuário não foi encontrado.")
-        );
+        String emailNormalizado = request.email().trim().toLowerCase();
+        validate(id, emailNormalizado);
 
-        usuario.setNome(request.nome());
-        usuario.setEmail(request.email());
-
+        usuario.setNome(request.nome().trim());
+        usuario.setEmail(emailNormalizado);
         repository.save(usuario);
     }
 
-    private void validate(UsuarioUpdateRequest request) {
-        if (repository.existsByEmail(request.email()))
-            throw new DataAlreadyRegistered("Não é possível registrar um usuário com esse email.");
+    private void validate(UUID id, String email) {
+        if (repository.existsByEmailAndIdNot(email, id)) {
+            throw new DataAlreadyRegistered("Já existe outro usuário cadastrado com esse email.");
+        }
     }
 }

@@ -18,22 +18,18 @@ public class UpdateDisciplinaUseCase {
 
     @Transactional
     public void execute(UUID id, DisciplinaRequest request) {
-        Disciplina disciplina = repository.findById(id).orElseThrow(
-            () -> new NotFoundException("Disciplina não encontrada.")
-        );
+        Disciplina disciplina = repository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Disciplina não encontrada."));
 
-        validate(id, request);
+        String codigo = request.codigo().trim().toUpperCase();
+        if (repository.existsByCodigoAndIdNot(codigo, id)) {
+            throw new DataAlreadyRegistered("Já existe outra disciplina cadastrada com esse código.");
+        }
 
-        disciplina.setCodigo(request.codigo());
-        disciplina.setNome(request.nome());
-        disciplina.setEmenta(request.ementa());
+        disciplina.setCodigo(codigo);
+        disciplina.setNome(request.nome().trim());
+        disciplina.setEmenta(request.ementa() != null ? request.ementa().trim() : null);
         disciplina.setCargaHoraria(request.cargaHoraria());
-
         repository.save(disciplina);
-    }
-
-    private void validate(UUID id, DisciplinaRequest request) {
-        if (repository.existsByCodigoAndIdNot(request.codigo(), id))
-            throw new DataAlreadyRegistered("Não é possível registrar uma disciplina com esse código.");
     }
 }

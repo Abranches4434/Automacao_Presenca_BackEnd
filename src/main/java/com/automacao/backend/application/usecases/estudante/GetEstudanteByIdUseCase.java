@@ -15,10 +15,8 @@ public class GetEstudanteByIdUseCase {
     private final EstudanteRepository repository;
 
     public EstudanteShortResponse execute(UUID id) {
-        Estudante estudante = repository.findById(id).orElseThrow(
-            () -> new NotFoundException("Estudante não encontrado.")
-        );
-
+        Estudante estudante = repository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Estudante não encontrado."));
         return EstudanteShortResponse.fromEntity(estudante);
     }
 }
