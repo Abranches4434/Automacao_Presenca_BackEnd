@@ -51,4 +51,7 @@ public class Turma extends BaseEntity {
 
     @OneToMany(mappedBy = "turma")
     private List<Aula> aulas = new ArrayList<>();
+
+    @OneToMany(mappedBy = "turma")
+    private List<Matricula> matriculas = new ArrayList<>();
 }

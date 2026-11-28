@@ -18,15 +18,18 @@ import com.automacao.backend.application.usecases.turma.UpdateTurmaUseCase;
 import com.automacao.backend.domain.Aula;
 import com.automacao.backend.domain.Disciplina;
 import com.automacao.backend.domain.HorarioAula;
+import com.automacao.backend.domain.Matricula;
 import com.automacao.backend.domain.PeriodoLetivo;
 import com.automacao.backend.domain.Professor;
 import com.automacao.backend.domain.Turma;
 import com.automacao.backend.domain.enums.AulaStatus;
 import com.automacao.backend.domain.enums.AulaTipo;
+import com.automacao.backend.domain.enums.MatriculaSituacao;
 import com.automacao.backend.domain.enums.TurmaSituacao;
 import com.automacao.backend.domain.repository.AulaRepository;
 import com.automacao.backend.domain.repository.DisciplinaRepository;
 import com.automacao.backend.domain.repository.HorarioAulaRepository;
+import com.automacao.backend.domain.repository.MatriculaRepository;
 import com.automacao.backend.domain.repository.PeriodoLetivoRepository;
 import com.automacao.backend.domain.repository.ProfessorRepository;
 import com.automacao.backend.domain.repository.TurmaRepository;
@@ -75,6 +78,8 @@ class OfertaEAgendaRegrasTest {
     private AulaRepository aulaRepository;
     @Mock
     private CurrentUser currentUser;
+    @Mock
+    private MatriculaRepository matriculaRepository;
 
     private Turma turma;
     private Professor professor;
@@ -152,7 +157,7 @@ class OfertaEAgendaRegrasTest {
         horario.setHoraInicio(LocalTime.parse("18:00"));
         horario.setHoraFim(LocalTime.parse("18:40"));
 
-        when(turmaRepository.findById(turma.getId())).thenReturn(Optional.of(turma));
+        when(turmaRepository.findByIdForUpdate(turma.getId())).thenReturn(Optional.of(turma));
         when(professorRepository.findById(novo.getId())).thenReturn(Optional.of(novo));
         when(horarioAulaRepository.findByTurmaIdAndStatusTrueOrderByDiaSemanaAscHoraInicioAsc(turma.getId()))
             .thenReturn(List.of(horario));
@@ -161,7 +166,7 @@ class OfertaEAgendaRegrasTest {
             any(), any(), eq(turma.getId()), any())).thenReturn(true);
 
         var useCase = new UpdateTurmaUseCase(
-            turmaRepository, professorRepository, horarioAulaRepository, aulaRepository,
+            turmaRepository, professorRepository, horarioAulaRepository, aulaRepository, matriculaRepository,
             new ConflitoHorarioService(horarioAulaRepository), new ConflitoAulaService(aulaRepository), CLOCK);
 
         assertThrows(BusinessRuleException.class,
@@ -234,16 +239,22 @@ class OfertaEAgendaRegrasTest {
     }
 
     @Test
-    void rnTur07_cancelarTurmaCancelaAulasFuturasAgendadas() {
+    void rnTur07_cancelarTurmaCancelaAulasFuturasEMatriculasVigentes() {
         Aula futura = aula(AulaStatus.AGENDADA, LocalDate.of(2026, 3, 23));
+        Matricula trancada = new Matricula();
+        trancada.setSituacao(MatriculaSituacao.TRANCADA);
         when(turmaRepository.findById(turma.getId())).thenReturn(Optional.of(turma));
         when(aulaRepository.findByTurmaIdAndStatusAndDataGreaterThanEqual(turma.getId(), AulaStatus.AGENDADA, LocalDate.of(2026, 3, 17)))
             .thenReturn(List.of(futura));
+        when(matriculaRepository.findByTurmaIdAndSituacaoIn(turma.getId(), MatriculaSituacao.emCurso()))
+            .thenReturn(List.of(trancada));
 
-        new CancelTurmaUseCase(turmaRepository, aulaRepository, CLOCK).execute(turma.getId());
+        new CancelTurmaUseCase(turmaRepository, aulaRepository, matriculaRepository, CLOCK).execute(turma.getId());
 
         assertEquals(TurmaSituacao.CANCELADA, turma.getSituacao());
         assertEquals(AulaStatus.CANCELADA, futura.getStatus());
+        assertEquals(MatriculaSituacao.CANCELADA, trancada.getSituacao());
+        assertEquals("Turma cancelada.", trancada.getMotivoCancelamento());
     }
 
     private AddAulaExtraUseCase addAulaExtraUseCase() {

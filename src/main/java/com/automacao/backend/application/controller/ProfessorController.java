@@ -1,6 +1,9 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.grade.GradeSemanalResponse;
 import com.automacao.backend.application.dto.professor.ProfessorFilter;
+import com.automacao.backend.application.infrastructure.security.policy.ProfessorAccessPolicy;
+import com.automacao.backend.application.usecases.grade.GetGradeSemanalProfessorUseCase;
 import com.automacao.backend.application.dto.professor.ProfessorRequest;
 import com.automacao.backend.application.dto.professor.ProfessorShortResponse;
 import com.automacao.backend.application.dto.professor.ProfessorUpdateRequest;
@@ -30,6 +33,18 @@ public class ProfessorController {
     private final UpdateProfessorUseCase updateProfessorUseCase;
     private final DisableProfessorUseCase disableProfessorUseCase;
     private final EnableProfessorUseCase enableProfessorUseCase;
+    private final GetGradeSemanalProfessorUseCase getGradeSemanalProfessorUseCase;
+    private final ProfessorAccessPolicy professorAccessPolicy;
+
+    @GetMapping("/{id}/grade-semanal")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    public ResponseEntity<GradeSemanalResponse> gradeSemanal(
+        @PathVariable UUID id,
+        @RequestParam(required = false) UUID periodoLetivoId
+    ) {
+        professorAccessPolicy.assertProprioProfessor(id);
+        return ResponseEntity.ok(getGradeSemanalProfessorUseCase.execute(id, periodoLetivoId));
+    }
 
     @GetMapping
     public ResponseEntity<Page<ProfessorShortResponse>> obterTodos(

@@ -32,7 +32,7 @@ import java.util.UUID;
 
 /**
  * Aulas datadas (F4). A posse (🏫 professor responsável) é verificada nos use cases via {@code TurmaAccessPolicy}.
- * Acesso do estudante às aulas das turmas em que está matriculado entra com a Matrícula (F5).
+ * Leitura também liberada ao ESTUDANTE, restrita às turmas em que tem matrícula não cancelada (§4.4).
  */
 @AllArgsConstructor
 @RestController
@@ -48,6 +48,7 @@ public class AulaController {
     private final CancelAulaUseCase cancelAulaUseCase;
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR') or hasRole('ESTUDANTE')")
     @Operation(summary = "Lista aulas", description = "Filtros: turmaId, de, ate, status, tipo. Ordenação padrão: data, horaInicio.")
     public ResponseEntity<Page<AulaResponse>> obterTodas(
         @ParameterObject AulaFilter filter,
@@ -57,6 +58,7 @@ public class AulaController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR') or hasRole('ESTUDANTE')")
     public ResponseEntity<AulaResponse> obterPorId(@PathVariable UUID id) {
         return ResponseEntity.ok(getAulaByIdUseCase.execute(id));
     }

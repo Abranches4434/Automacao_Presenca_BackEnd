@@ -3,6 +3,9 @@ package com.automacao.backend.application.controller;
 import com.automacao.backend.application.dto.aula.GeracaoAulasResponse;
 import com.automacao.backend.application.dto.horarioaula.HorarioAulaRequest;
 import com.automacao.backend.application.dto.horarioaula.HorarioAulaResponse;
+import com.automacao.backend.application.dto.matricula.MatriculaFilter;
+import com.automacao.backend.application.dto.matricula.MatriculaResponse;
+import com.automacao.backend.application.usecases.matricula.GetMatriculasDaTurmaUseCase;
 import com.automacao.backend.application.dto.turma.TurmaFilter;
 import com.automacao.backend.application.dto.turma.TurmaRequest;
 import com.automacao.backend.application.dto.turma.TurmaResponse;
@@ -41,6 +44,18 @@ public class TurmaController {
     private final AddHorarioAulaUseCase addHorarioAulaUseCase;
     private final GetHorariosByTurmaUseCase getHorariosByTurmaUseCase;
     private final GenerateAulasUseCase generateAulasUseCase;
+    private final GetMatriculasDaTurmaUseCase getMatriculasDaTurmaUseCase;
+
+    @GetMapping("/{id}/matriculas")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    @Operation(summary = "Matrículas da turma", description = "ADMIN ou professor responsável. Filtro opcional: situacao.")
+    public ResponseEntity<Page<MatriculaResponse>> obterMatriculas(
+        @PathVariable UUID id,
+        @ParameterObject MatriculaFilter filter,
+        @ParameterObject Pageable pageable
+    ) {
+        return ResponseEntity.ok(getMatriculasDaTurmaUseCase.execute(id, filter, pageable));
+    }
 
     @PostMapping("/{id}/gerar-aulas")
     @PreAuthorize("hasRole('ADMIN')")
