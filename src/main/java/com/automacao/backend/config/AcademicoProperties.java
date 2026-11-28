@@ -1,0 +1,36 @@
+package com.automacao.backend.config;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+
+import java.math.BigDecimal;
+
+@Getter
+@Setter
+@Configuration
+@ConfigurationProperties(prefix = "academico")
+public class AcademicoProperties {
+    private BigDecimal mediaMinima = new BigDecimal("6.00");
+    private BigDecimal frequenciaMinima = new BigDecimal("75.00");
+    private BigDecimal notaMaximaPadrao = new BigDecimal("10.00");
+    private boolean justificadaContaComoPresente = false;
+    private Matricula matricula = new Matricula();
+    private Chamada chamada = new Chamada();
+
+    @Getter
+    @Setter
+    public static class Matricula {
+        private int prazoAposInicioDias = 15;
+        private boolean bloquearDisciplinaAprovada = true;
+    }
+
+    @Getter
+    @Setter
+    public static class Chamada {
+        private int duracaoPadraoMinutos = 10;
+        private int tamanhoCodigo = 6;
+        private int maxTentativasCheckin = 5;
+    }
+}
