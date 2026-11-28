@@ -15,10 +15,8 @@ public class GetProfessorByIdUseCase {
     private final ProfessorRepository repository;
 
     public ProfessorShortResponse execute(UUID id) {
-        Professor professor = repository.findById(id).orElseThrow(
-            () -> new NotFoundException("Professor não encontrado.")
-        );
-
+        Professor professor = repository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Professor não encontrado."));
         return ProfessorShortResponse.fromEntity(professor);
     }
 }

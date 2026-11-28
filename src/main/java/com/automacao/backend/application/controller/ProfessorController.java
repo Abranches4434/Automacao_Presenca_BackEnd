@@ -1,7 +1,9 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.professor.ProfessorFilter;
 import com.automacao.backend.application.dto.professor.ProfessorRequest;
 import com.automacao.backend.application.dto.professor.ProfessorShortResponse;
+import com.automacao.backend.application.dto.professor.ProfessorUpdateRequest;
 import com.automacao.backend.application.usecases.professor.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -11,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -18,6 +21,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @RestController
 @RequestMapping("/professores")
+@PreAuthorize("hasRole('ADMIN')")
 @Tag(name = "Professores", description = "Gerenciamento de professores")
 public class ProfessorController {
     private final GetAllProfessoresUseCase getAllProfessoresUseCase;
@@ -25,34 +29,41 @@ public class ProfessorController {
     private final AddProfessorUseCase addProfessorUseCase;
     private final UpdateProfessorUseCase updateProfessorUseCase;
     private final DisableProfessorUseCase disableProfessorUseCase;
+    private final EnableProfessorUseCase enableProfessorUseCase;
 
     @GetMapping
-    public ResponseEntity<Page<ProfessorShortResponse>> obterTodos(@ParameterObject Pageable pageable) {
-        Page<ProfessorShortResponse> response = getAllProfessoresUseCase.execute(pageable);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<Page<ProfessorShortResponse>> obterTodos(
+        @ParameterObject ProfessorFilter filter,
+        @ParameterObject Pageable pageable
+    ) {
+        return ResponseEntity.ok(getAllProfessoresUseCase.execute(filter, pageable));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ProfessorShortResponse> obterPorId(@PathVariable UUID id) {
-        ProfessorShortResponse response = getProfessorByIdUseCase.execute(id);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(getProfessorByIdUseCase.execute(id));
     }
 
     @PostMapping
     public ResponseEntity<ProfessorShortResponse> salvar(@RequestBody @Valid ProfessorRequest request) {
-        ProfessorShortResponse response = addProfessorUseCase.execute(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(addProfessorUseCase.execute(request));
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<?> atualizar(@PathVariable UUID id, @RequestBody @Valid ProfessorRequest request) {
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> atualizar(@PathVariable UUID id, @RequestBody @Valid ProfessorUpdateRequest request) {
         updateProfessorUseCase.execute(id, request);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> desabilitar(@PathVariable UUID id) {
+    public ResponseEntity<Void> desabilitar(@PathVariable UUID id) {
         disableProfessorUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<Void> reativar(@PathVariable UUID id) {
+        enableProfessorUseCase.execute(id);
         return ResponseEntity.noContent().build();
     }
 }

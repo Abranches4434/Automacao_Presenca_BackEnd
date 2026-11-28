@@ -1,6 +1,11 @@
 HELP.md
 target/
 src/main/resources/application-local.properties
+src/main/resources/application-local.yaml
+src/main/resources/application-local.yml
+.env
+.env.*
+!.env.example
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

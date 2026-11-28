@@ -1,0 +1,109 @@
+package com.automacao.backend.application.controller;
+
+import com.automacao.backend.application.dto.aula.GeracaoAulasResponse;
+import com.automacao.backend.application.dto.horarioaula.HorarioAulaRequest;
+import com.automacao.backend.application.dto.horarioaula.HorarioAulaResponse;
+import com.automacao.backend.application.dto.turma.TurmaFilter;
+import com.automacao.backend.application.dto.turma.TurmaRequest;
+import com.automacao.backend.application.dto.turma.TurmaResponse;
+import com.automacao.backend.application.dto.turma.TurmaUpdateRequest;
+import com.automacao.backend.application.usecases.horarioaula.AddHorarioAulaUseCase;
+import com.automacao.backend.application.usecases.horarioaula.GetHorariosByTurmaUseCase;
+import com.automacao.backend.application.usecases.aula.GenerateAulasUseCase;
+import com.automacao.backend.application.usecases.turma.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@AllArgsConstructor
+@RestController
+@RequestMapping("/turmas")
+@Tag(name = "Turmas", description = "Gerenciamento de turmas e ofertas")
+public class TurmaController {
+
+    private final GetAllTurmasUseCase getAllTurmasUseCase;
+    private final GetTurmaByIdUseCase getTurmaByIdUseCase;
+    private final AddTurmaUseCase addTurmaUseCase;
+    private final UpdateTurmaUseCase updateTurmaUseCase;
+    private final StartTurmaUseCase startTurmaUseCase;
+    private final CancelTurmaUseCase cancelTurmaUseCase;
+    private final AddHorarioAulaUseCase addHorarioAulaUseCase;
+    private final GetHorariosByTurmaUseCase getHorariosByTurmaUseCase;
+    private final GenerateAulasUseCase generateAulasUseCase;
+
+    @PostMapping("/{id}/gerar-aulas")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(
+        summary = "Gera as aulas datadas da turma",
+        description = "Cria uma aula por horário ativo e data do período, pulando dias não letivos. "
+            + "Idempotente: reexecutar só cria o que falta e reconcilia as aulas futuras agendadas."
+    )
+    public ResponseEntity<GeracaoAulasResponse> gerarAulas(@PathVariable UUID id) {
+        return ResponseEntity.ok(generateAulasUseCase.execute(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<TurmaResponse>> obterTodos(
+        @ParameterObject TurmaFilter filter,
+        @ParameterObject Pageable pageable
+    ) {
+        return ResponseEntity.ok(getAllTurmasUseCase.execute(filter, pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TurmaResponse> obterPorId(@PathVariable UUID id) {
+        return ResponseEntity.ok(getTurmaByIdUseCase.execute(id));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<TurmaResponse> salvar(@RequestBody @Valid TurmaRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(addTurmaUseCase.execute(request));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> atualizar(@PathVariable UUID id, @RequestBody @Valid TurmaUpdateRequest request) {
+        updateTurmaUseCase.execute(id, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/iniciar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> iniciar(@PathVariable UUID id) {
+        startTurmaUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> cancelar(@PathVariable UUID id) {
+        cancelTurmaUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/horarios")
+    public ResponseEntity<List<HorarioAulaResponse>> obterHorarios(@PathVariable UUID id) {
+        return ResponseEntity.ok(getHorariosByTurmaUseCase.execute(id));
+    }
+
+    @PostMapping("/{id}/horarios")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<HorarioAulaResponse> adicionarHorario(
+        @PathVariable UUID id,
+        @RequestBody @Valid HorarioAulaRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(addHorarioAulaUseCase.execute(id, request));
+    }
+}

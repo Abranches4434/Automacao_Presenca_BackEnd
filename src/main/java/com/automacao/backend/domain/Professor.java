@@ -1,31 +1,52 @@
 package com.automacao.backend.domain;
 
+import com.automacao.backend.domain.enums.Titulacao;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.annotations.CurrentTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Data
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@ToString(onlyExplicitlyIncluded = true)
 @Entity
 public class Professor {
-	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
-	private UUID id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    private UUID id;
 
-	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "usuario_id", nullable = false, unique = true)
-	private Usuario usuario;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id", nullable = false, unique = true)
+    private Usuario usuario;
 
-	@Column(nullable = false, unique = true, length = 20)
-	private String registro;
+    @ToString.Include
+    @Column(nullable = false, unique = true, length = 20)
+    private String registro;
 
-	@Column(length = 100)
-	private String departamento;
+    @Column(length = 100)
+    private String departamento;
 
-	@CurrentTimestamp
-	private LocalDateTime criadoEm;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Titulacao titulacao;
 
-	private Boolean status = true;
+    private LocalDate dataContratacao;
+
+    @CurrentTimestamp
+    private LocalDateTime criadoEm;
+
+    @UpdateTimestamp
+    private LocalDateTime atualizadoEm;
+
+    private Boolean status = true;
 }

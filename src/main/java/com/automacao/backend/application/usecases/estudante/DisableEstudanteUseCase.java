@@ -16,12 +16,14 @@ public class DisableEstudanteUseCase {
 
     @Transactional
     public void execute(UUID id) {
-        Estudante estudante = repository.findById(id).orElseThrow(
-                () -> new NotFoundException("Estudante não encontrado.")
-        );
+        Estudante estudante = repository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Estudante não encontrado."));
+
+        if (!Boolean.TRUE.equals(estudante.getStatus())) {
+            return;
+        }
 
         estudante.setStatus(false);
-
         repository.save(estudante);
     }
 }
