@@ -1,5 +1,7 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.nota.PautaResponse;
+import com.automacao.backend.application.usecases.nota.GetPautaUseCase;
 import com.automacao.backend.application.dto.aula.GeracaoAulasResponse;
 import com.automacao.backend.application.dto.horarioaula.HorarioAulaRequest;
 import com.automacao.backend.application.dto.horarioaula.HorarioAulaResponse;
@@ -48,6 +50,14 @@ public class TurmaController {
     private final GenerateAulasUseCase generateAulasUseCase;
     private final GetMatriculasDaTurmaUseCase getMatriculasDaTurmaUseCase;
     private final GetFrequenciaTurmaUseCase getFrequenciaTurmaUseCase;
+    private final GetPautaUseCase getPautaUseCase;
+
+    @GetMapping("/{id}/pauta")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")
+    @Operation(summary = "Pauta de notas", description = "Matriz aluno × avaliação com médias parcial e final.")
+    public ResponseEntity<PautaResponse> pauta(@PathVariable UUID id) {
+        return ResponseEntity.ok(getPautaUseCase.execute(id));
+    }
 
     @GetMapping("/{id}/frequencia")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PROFESSOR')")

@@ -1,5 +1,7 @@
 package com.automacao.backend.application.controller;
 
+import com.automacao.backend.application.dto.nota.NotasMatriculaResponse;
+import com.automacao.backend.application.usecases.nota.GetNotasByMatriculaUseCase;
 import com.automacao.backend.application.dto.auth.MeResponse;
 import com.automacao.backend.application.dto.grade.GradeSemanalResponse;
 import com.automacao.backend.application.dto.matricula.MatriculaFilter;
@@ -51,6 +53,14 @@ public class MeController {
     private final GetMinhaGradeSemanalUseCase getMinhaGradeSemanalUseCase;
     private final GetMinhasAulasUseCase getMinhasAulasUseCase;
     private final GetFrequenciaMatriculaUseCase getFrequenciaMatriculaUseCase;
+    private final GetNotasByMatriculaUseCase getNotasByMatriculaUseCase;
+
+    @GetMapping("/matriculas/{matriculaId}/notas")
+    @PreAuthorize("hasRole('ESTUDANTE')")
+    @Operation(summary = "Minhas notas em uma matrícula")
+    public ResponseEntity<NotasMatriculaResponse> minhasNotas(@PathVariable UUID matriculaId) {
+        return ResponseEntity.ok(getNotasByMatriculaUseCase.execute(matriculaId));
+    }
 
     @GetMapping("/aulas")
     @PreAuthorize("hasRole('ESTUDANTE') or hasRole('PROFESSOR')")
