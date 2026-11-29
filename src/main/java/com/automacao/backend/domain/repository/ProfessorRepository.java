@@ -15,6 +15,7 @@ import java.util.UUID;
 
 @Repository
 public interface ProfessorRepository extends JpaRepository<Professor, UUID>, JpaSpecificationExecutor<Professor> {
+    @EntityGraph(attributePaths = {"usuario"})
     Optional<Professor> findByUsuarioIdAndStatusTrue(UUID usuarioId);
     boolean existsByUsuario(Usuario usuario);
     boolean existsByUsuarioIdAndStatusTrue(UUID usuarioId);

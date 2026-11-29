@@ -12,6 +12,7 @@ import com.automacao.backend.domain.repository.ProfessorRepository;
 import com.automacao.backend.domain.repository.UsuarioRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ public class GetMeUseCase {
     private final ProfessorRepository professorRepository;
     private final CurrentUser currentUser;
 
+    @Transactional(readOnly = true)
     public MeResponse execute() {
         Usuario usuario = usuarioRepository.findById(currentUser.usuarioId())
             .orElseThrow(() -> new NotFoundException("Usuário não encontrado."));
