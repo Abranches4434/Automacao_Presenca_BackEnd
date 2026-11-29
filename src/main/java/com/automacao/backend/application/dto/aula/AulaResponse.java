@@ -13,6 +13,8 @@ import java.util.UUID;
 public record AulaResponse(
     UUID id,
     UUID turmaId,
+    String disciplinaNome,
+    String turmaCodigo,
     UUID horarioAulaId,
     LocalDate data,
     LocalTime horaInicio,
@@ -29,6 +31,9 @@ public record AulaResponse(
         return new AulaResponse(
             aula.getId(),
             aula.getTurma() != null ? aula.getTurma().getId() : null,
+            aula.getTurma() != null && aula.getTurma().getDisciplina() != null
+                ? aula.getTurma().getDisciplina().getNome() : null,
+            aula.getTurma() != null ? aula.getTurma().getCodigo() : null,
             aula.getHorarioAula() != null ? aula.getHorarioAula().getId() : null,
             aula.getData(),
             aula.getHoraInicio(),
