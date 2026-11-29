@@ -53,6 +53,9 @@ public interface MatriculaRepository extends JpaRepository<Matricula, UUID>, Jpa
     // Acesso do estudante às aulas/avaliações da turma
     boolean existsByEstudanteIdAndTurmaIdAndSituacaoIn(UUID estudanteId, UUID turmaId, Collection<MatriculaSituacao> situacoes);
 
+    Optional<Matricula> findFirstByEstudanteIdAndTurmaIdAndSituacaoIn(
+        UUID estudanteId, UUID turmaId, Collection<MatriculaSituacao> situacoes);
+
     @EntityGraph(attributePaths = {"estudante", "estudante.usuario"})
     List<Matricula> findByTurmaIdAndSituacao(UUID turmaId, MatriculaSituacao situacao);
 

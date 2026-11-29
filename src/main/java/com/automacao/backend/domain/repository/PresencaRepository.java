@@ -24,6 +24,10 @@ public interface PresencaRepository extends JpaRepository<Presenca, UUID> {
     @EntityGraph(attributePaths = {"aula"})
     List<Presenca> findByMatriculaId(UUID matriculaId);
 
+    /** Presenças do estudante nas aulas da página — evita N+1 ao montar minhaPresenca. */
+    @EntityGraph(attributePaths = {"aula"})
+    List<Presenca> findByMatriculaIdInAndAulaIdIn(Collection<UUID> matriculaIds, Collection<UUID> aulaIds);
+
     /** Todas as presenças das aulas da turma (frequência da turma em uma consulta). */
     @EntityGraph(attributePaths = {"aula"})
     List<Presenca> findByAulaTurmaId(UUID turmaId);

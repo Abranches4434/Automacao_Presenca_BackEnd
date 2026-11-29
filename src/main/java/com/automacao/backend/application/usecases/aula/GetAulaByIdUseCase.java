@@ -1,18 +1,22 @@
 package com.automacao.backend.application.usecases.aula;
 
 import com.automacao.backend.application.dto.aula.AulaResponse;
+import com.automacao.backend.application.dto.aula.AulaResponse.MinhaPresenca;
 import com.automacao.backend.application.infrastructure.exception.ForbiddenOperationException;
 import com.automacao.backend.application.infrastructure.exception.NotFoundException;
 import com.automacao.backend.application.infrastructure.security.CurrentUser;
 import com.automacao.backend.domain.Aula;
+import com.automacao.backend.domain.Matricula;
 import com.automacao.backend.domain.enums.MatriculaSituacao;
 import com.automacao.backend.domain.repository.AulaRepository;
 import com.automacao.backend.domain.repository.MatriculaRepository;
+import com.automacao.backend.domain.repository.PresencaRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @AllArgsConstructor
@@ -26,6 +30,7 @@ public class GetAulaByIdUseCase {
 
     private final AulaRepository aulaRepository;
     private final MatriculaRepository matriculaRepository;
+    private final PresencaRepository presencaRepository;
     private final CurrentUser currentUser;
 
     @Transactional(readOnly = true)
@@ -33,13 +38,19 @@ public class GetAulaByIdUseCase {
         Aula aula = aulaRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("Aula não encontrada."));
 
+        MinhaPresenca minhaPresenca = null;
         if (!currentUser.isAdmin() && !currentUser.isProfessor()) {
             UUID estudanteId = currentUser.estudanteId().orElse(null);
-            if (estudanteId == null || !matriculaRepository.existsByEstudanteIdAndTurmaIdAndSituacaoIn(
-                estudanteId, aula.getTurma().getId(), VINCULADO)) {
+            Optional<Matricula> matricula = estudanteId == null ? Optional.empty()
+                : matriculaRepository.findFirstByEstudanteIdAndTurmaIdAndSituacaoIn(
+                    estudanteId, aula.getTurma().getId(), VINCULADO);
+            if (matricula.isEmpty()) {
                 throw new ForbiddenOperationException("Acesso restrito aos estudantes matriculados na turma.");
             }
+            minhaPresenca = presencaRepository.findByAulaIdAndMatriculaId(id, matricula.get().getId())
+                .map(MinhaPresenca::from)
+                .orElse(null);
         }
-        return AulaResponse.fromEntity(aula);
+        return AulaResponse.fromEntity(aula, minhaPresenca);
     }
 }
