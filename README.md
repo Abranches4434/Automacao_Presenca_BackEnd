@@ -68,6 +68,18 @@ O administrador inicial (`ADMIN_EMAIL`/`ADMIN_PASSWORD`) é criado com **senha t
 faça login de novo (ou `POST /auth/refresh`) para obter um token sem a restrição. O mesmo vale para senhas
 resetadas pelo administrador (`POST /usuarios/{id}/resetar-senha`).
 
+### Dados de teste (profile `dev`)
+
+No profile `dev` (padrão local), o `DevSeedRunner` cria dados de forma idempotente no startup. Ele não roda em `prod` nem em `test`.
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Professor | `prof.dev@instituicao.edu.br` | `Senha1234` |
+| Aluno 1 | `aluno1.dev@instituicao.edu.br` | `Senha1234` |
+| Aluno 2 | `aluno2.dev@instituicao.edu.br` | `Senha1234` |
+
+Todos já estão com `senhaTemporaria=false`. A turma `T01-DEV` fica `EM_ANDAMENTO`, com os dois alunos matriculados e uma aula `AGENDADA` no dia do startup, das 18:00 às 18:40.
+
 ## Testes
 
 ```bash

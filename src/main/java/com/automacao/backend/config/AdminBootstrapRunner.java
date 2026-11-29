@@ -5,12 +5,14 @@ import com.automacao.backend.domain.repository.UsuarioRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @AllArgsConstructor
 @Component
+@Order(0)
 public class AdminBootstrapRunner implements CommandLineRunner {
 
     private final UsuarioRepository usuarioRepository;
