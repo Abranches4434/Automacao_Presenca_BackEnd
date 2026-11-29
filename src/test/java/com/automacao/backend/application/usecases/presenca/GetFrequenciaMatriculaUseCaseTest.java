@@ -60,6 +60,27 @@ class GetFrequenciaMatriculaUseCaseTest {
     }
 
     @Test
+    void deveContarSomenteAulasPresentesNoResumo() {
+        Matricula matricula = matricula();
+        Aula a1 = aula(matricula, LocalDate.of(2026, 3, 16));
+        Aula a2 = aula(matricula, LocalDate.of(2026, 3, 17));
+        Aula a3 = aula(matricula, LocalDate.of(2026, 3, 18));
+        Presenca p1 = presenca(matricula, a1, LocalDateTime.of(2026, 3, 16, 18, 3),
+            PresencaSituacao.PRESENTE, PresencaOrigem.BLE);
+        Presenca p2 = presenca(matricula, a2, LocalDateTime.of(2026, 3, 17, 18, 3),
+            PresencaSituacao.JUSTIFICADA, PresencaOrigem.PROFESSOR);
+        Presenca p3 = presenca(matricula, a3, LocalDateTime.of(2026, 3, 18, 18, 3),
+            PresencaSituacao.AUSENTE, PresencaOrigem.SISTEMA);
+
+        mocka(matricula, List.of(a1, a2, a3), List.of(p1, p2, p3));
+
+        var resposta = useCase().execute(matricula.getId());
+
+        assertEquals(3, resposta.resumo().totalAulas());
+        assertEquals(1, resposta.resumo().aulasPresentes());
+    }
+
+    @Test
     void deveDevolverRegistradaEmNuloQuandoNaoHaRegistro() {
         Matricula matricula = matricula();
         Aula aula = aula(matricula, LocalDate.of(2026, 3, 17));

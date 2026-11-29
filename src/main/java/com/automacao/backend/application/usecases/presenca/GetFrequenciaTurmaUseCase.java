@@ -12,6 +12,7 @@ import com.automacao.backend.domain.Presenca;
 import com.automacao.backend.domain.Turma;
 import com.automacao.backend.domain.enums.AulaStatus;
 import com.automacao.backend.domain.enums.MatriculaSituacao;
+import com.automacao.backend.domain.enums.PresencaSituacao;
 import com.automacao.backend.domain.repository.AulaRepository;
 import com.automacao.backend.domain.repository.MatriculaRepository;
 import com.automacao.backend.domain.repository.PresencaRepository;
@@ -70,7 +71,12 @@ public class GetFrequenciaTurmaUseCase {
     }
 
     private FrequenciaAluno aluno(Matricula m, List<RegistroFrequencia> registros, int cargaHoraria) {
+        int totalAulas = registros.size();
+        int aulasPresentes = (int) registros.stream()
+            .filter(r -> r.situacao() == PresencaSituacao.PRESENTE)
+            .count();
         return new FrequenciaAluno(m.getId(), EstudanteResumoResponse.fromEntity(m.getEstudante()),
-            FrequenciaResumoResponse.from(calculoAcademicoService.calcularFrequencia(registros, cargaHoraria)));
+            FrequenciaResumoResponse.from(
+                calculoAcademicoService.calcularFrequencia(registros, cargaHoraria), totalAulas, aulasPresentes));
     }
 }
