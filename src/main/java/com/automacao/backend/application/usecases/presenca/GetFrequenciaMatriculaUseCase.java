@@ -57,7 +57,8 @@ public class GetFrequenciaMatriculaUseCase {
             }
             linhaDoTempo.add(new AulaFrequencia(aula.getId(), aula.getData(), aula.getHoraInicio(), aula.getHoraFim(),
                 aula.getDuracaoMinutos(), aula.getStatus(),
-                p != null ? p.getSituacao() : null, p != null ? p.getOrigem() : null, p != null ? p.getJustificativa() : null));
+                p != null ? p.getSituacao() : null, p != null ? p.getOrigem() : null,
+                p != null ? p.getRegistradaEm() : null, p != null ? p.getJustificativa() : null));
             if (p != null && aula.getStatus() == AulaStatus.ENCERRADA) {
                 registros.add(new RegistroFrequencia(aula.getDuracaoMinutos(), p.getSituacao()));
             }

@@ -7,6 +7,7 @@ import com.automacao.backend.domain.enums.PresencaOrigem;
 import com.automacao.backend.domain.enums.PresencaSituacao;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
@@ -31,6 +32,7 @@ public record FrequenciaMatriculaResponse(
         AulaStatus statusAula,
         PresencaSituacao situacao,
         PresencaOrigem origem,
+        LocalDateTime registradaEm,
         String justificativa
     ) { }
 }
