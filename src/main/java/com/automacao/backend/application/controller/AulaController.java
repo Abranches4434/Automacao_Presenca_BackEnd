@@ -2,6 +2,7 @@ package com.automacao.backend.application.controller;
 
 import com.automacao.backend.application.dto.aula.AbrirChamadaRequest;
 import com.automacao.backend.application.dto.aula.AbrirChamadaResponse;
+import com.automacao.backend.application.dto.aula.ChamadaResponse;
 import com.automacao.backend.application.dto.aula.CheckinRequest;
 import com.automacao.backend.application.dto.ble.DetectarPresencasBleRequest;
 import com.automacao.backend.application.dto.ble.DetectarPresencasBleResponse;
@@ -25,6 +26,7 @@ import com.automacao.backend.application.usecases.aula.AddAulaExtraUseCase;
 import com.automacao.backend.application.usecases.aula.CancelAulaUseCase;
 import com.automacao.backend.application.usecases.aula.GetAllAulasUseCase;
 import com.automacao.backend.application.usecases.aula.GetAulaByIdUseCase;
+import com.automacao.backend.application.usecases.aula.GetChamadaUseCase;
 import com.automacao.backend.application.usecases.aula.UpdateAulaUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -65,6 +67,7 @@ public class AulaController {
     private final OpenChamadaUseCase openChamadaUseCase;
     private final CloseChamadaUseCase closeChamadaUseCase;
     private final ReopenChamadaUseCase reopenChamadaUseCase;
+    private final GetChamadaUseCase getChamadaUseCase;
     private final CheckinUseCase checkinUseCase;
     private final DetectarPresencasBleUseCase detectarPresencasBleUseCase;
     private final GetPresencasByAulaUseCase getPresencasByAulaUseCase;
@@ -97,6 +100,13 @@ public class AulaController {
         @RequestBody(required = false) @Valid AbrirChamadaRequest request
     ) {
         return ResponseEntity.ok(reopenChamadaUseCase.execute(id, request));
+    }
+
+    @GetMapping("/{id}/chamada")
+    @Operation(summary = "Consulta o código da chamada aberta",
+        description = "Professor responsável ou ADMIN; retorna 422 se não houver chamada válida.")
+    public ResponseEntity<ChamadaResponse> consultarChamada(@PathVariable UUID id) {
+        return ResponseEntity.ok(getChamadaUseCase.execute(id));
     }
 
     @PostMapping("/{id}/checkin")
