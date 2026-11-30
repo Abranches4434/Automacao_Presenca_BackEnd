@@ -80,6 +80,22 @@ No profile `dev` (padrão local), o `DevSeedRunner` cria dados de forma idempote
 
 Todos já estão com `senhaTemporaria=false`. A turma `T01-DEV` fica `EM_ANDAMENTO`, com os dois alunos matriculados e uma aula `AGENDADA` no dia do startup, das 18:00 às 18:40.
 
+### Dados de teste no Render
+
+Contas criadas em `https://automacao-presenca-backend.onrender.com` para validação do fluxo BLE:
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Professor | `prof.ble.236332441@teste.edu.br` | `Senha1234` |
+| Aluno | `aluno.ble.236332441@teste.edu.br` | `Senha1234` |
+
+IDs da fixture:
+
+- `aulaId`: `76c70986-2a2c-46dd-8b26-165888a406c7`
+- `turmaId`: `69e1af74-11ee-4da8-a8b1-067478441a7a`
+
+Para testar, o professor abre a chamada nessa aula e o aluno transmite presença BLE.
+
 ## Testes
 
 ```bash
