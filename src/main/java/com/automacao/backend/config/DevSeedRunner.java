@@ -68,6 +68,10 @@ public class DevSeedRunner implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        if (System.getenv("RENDER") != null || System.getenv("RENDER_SERVICE_ID") != null) {
+            log.info("Seed de desenvolvimento desativado no Render.");
+            return;
+        }
         if (usuarioRepository.existsByEmail(EMAIL_PROFESSOR)
             || usuarioRepository.existsByEmail(EMAIL_ALUNO_1)
             || usuarioRepository.existsByEmail(EMAIL_ALUNO_2)) {
